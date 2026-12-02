@@ -61,14 +61,14 @@ export const NotificationsView: React.FC = () => {
       {/* Tabs */}
       <div className="flex border-b border-line gap-2">
         {[
-          { id: 'all', name: 'All' },
-          { id: 'booking', name: 'Bookings' },
-          { id: 'order', name: 'Orders' },
-          { id: 'system', name: 'System' }
+          { id: 'all' as const, name: 'All' },
+          { id: 'booking' as const, name: 'Bookings' },
+          { id: 'order' as const, name: 'Orders' },
+          { id: 'system' as const, name: 'System' }
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setFilterType(tab.id as any)}
+            onClick={() => setFilterType(tab.id)}
             className={`px-3 py-1.5 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               filterType === tab.id 
                 ? 'border-primary text-primary font-bold' 

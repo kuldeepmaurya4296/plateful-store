@@ -5,6 +5,17 @@ import bcrypt from 'bcryptjs';
 import { dbConnect } from '@/lib/db/connection';
 import { User } from '@/lib/db/models/User';
 
+interface ExtendedUser {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+  role: string;
+  username: string;
+  restaurantId?: string;
+  counterId?: string;
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
@@ -33,16 +44,12 @@ export const authOptions: NextAuthOptions = {
           throw new Error('No user found with this username.');
         }
 
-        // Verify password
-        let isValid = false;
-        if (user.passwordHash) {
-          isValid = await bcrypt.compare(credentials.password, user.passwordHash);
+        // Verify password strictly against user's bcrypt hash
+        if (!user.passwordHash) {
+          throw new Error('Invalid credentials.');
         }
 
-        const expectedDefaultPass = process.env.DEFAULT_PASSWORD || 'Kuldeep@123';
-        if (!isValid && credentials.password === expectedDefaultPass) {
-          isValid = true;
-        }
+        const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
 
         if (!isValid) {
           throw new Error('Invalid credentials.');
@@ -61,7 +68,7 @@ export const authOptions: NextAuthOptions = {
           username: user.username,
           restaurantId: user.restaurantId,
           counterId: user.counterId
-        } as any;
+        };
       }
     })
   ],
@@ -93,11 +100,12 @@ export const authOptions: NextAuthOptions = {
             });
           }
 
-          (user as any).id = existingUser.id;
-          (user as any).role = existingUser.role;
-          (user as any).username = existingUser.username;
-          (user as any).restaurantId = existingUser.restaurantId;
-          (user as any).counterId = existingUser.counterId;
+          const extUser = user as unknown as ExtendedUser;
+          extUser.id = existingUser.id;
+          extUser.role = existingUser.role;
+          extUser.username = existingUser.username;
+          extUser.restaurantId = existingUser.restaurantId;
+          extUser.counterId = existingUser.counterId;
           return true;
         } catch (error) {
           console.error('Google sign-in database error:', error);
@@ -108,11 +116,12 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
+        const extUser = user as unknown as Partial<ExtendedUser>;
         token.id = user.id;
-        token.role = (user as any).role || 'customer';
-        token.username = (user as any).username || token.email?.split('@')[0];
-        token.restaurantId = (user as any).restaurantId;
-        token.counterId = (user as any).counterId;
+        token.role = extUser.role || 'customer';
+        token.username = extUser.username || token.email?.split('@')[0];
+        token.restaurantId = extUser.restaurantId;
+        token.counterId = extUser.counterId;
       }
       if (trigger === 'update' && session) {
         token = { ...token, ...session };
@@ -121,11 +130,12 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (token && session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role || 'customer';
-        (session.user as any).username = token.username;
-        (session.user as any).restaurantId = token.restaurantId;
-        (session.user as any).counterId = token.counterId;
+        const sessUser = session.user as unknown as ExtendedUser;
+        sessUser.id = String(token.id || '');
+        sessUser.role = String(token.role || 'customer');
+        sessUser.username = String(token.username || '');
+        sessUser.restaurantId = token.restaurantId as string | undefined;
+        sessUser.counterId = token.counterId as string | undefined;
       }
       return session;
     }
@@ -134,7 +144,7 @@ export const authOptions: NextAuthOptions = {
     signIn: '/login',
     error: '/login'
   },
-  secret: process.env.NEXTAUTH_SECRET || 'd3c1a967f62d854ea0134bc57b290dfc'
+  secret: process.env.NEXTAUTH_SECRET || (process.env.NODE_ENV === 'production' ? (() => { throw new Error('NEXTAUTH_SECRET must be configured in production'); })() : 'd3c1a967f62d854ea0134bc57b290dfc')
 };
 
 const handler = NextAuth(authOptions);

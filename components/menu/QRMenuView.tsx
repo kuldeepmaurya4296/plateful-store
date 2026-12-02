@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/lib/AppContext';
@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { useToast } from '@/components/ui/Toast';
-import { ArrowLeft, Info, Check, Shield, Users } from 'lucide-react';
+import { ArrowLeft, Info, Check, Shield, Users, BellRing, Droplet, Sparkles, Receipt } from 'lucide-react';
 import Link from 'next/link';
 
 export const QRMenuView: React.FC = () => {
@@ -26,6 +26,11 @@ export const QRMenuView: React.FC = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [orderSent, setOrderSent] = useState(false);
+  const [showCallCaptainModal, setShowCallCaptainModal] = useState(false);
+  const [callReason, setCallReason] = useState<'call_captain' | 'water' | 'clean_table' | 'bill' | 'other'>('call_captain');
+  const [callCustomNote, setCallCustomNote] = useState('');
+  const [isCallingCaptain, setIsCallingCaptain] = useState(false);
+  const orderSeqRef = useRef(100);
 
   const table = tables.find(t => t.id === tableId || t.qrToken === tableId);
   const restaurant = table ? restaurants.find(r => r.id === table.restaurantId) : null;
@@ -33,28 +38,33 @@ export const QRMenuView: React.FC = () => {
 
   useEffect(() => {
     if (!table) return;
+    let active = true;
 
-    if (!table.activeSession) {
-      setIsAdmin(true);
-      setJoinStatus('accepted');
-      // Create session on server
-      fetch(`/api/tables/${table.id}/session`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create_session', participantName: 'Table Host' })
-      }).catch(console.error);
+    const initSession = async () => {
+      if (!active) return;
+      if (!table.activeSession) {
+        setIsAdmin(true);
+        setJoinStatus('accepted');
+        await fetch(`/api/tables/${table.id}/session`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'create_session', participantName: 'Table Host' })
+        }).catch(console.error);
 
-      toast({
-        type: 'info',
-        title: 'Table Session Initialized',
-        description: `You are now the Session Admin for Table ${table.number}.`
-      });
-    } else {
-      setIsAdmin(false);
-      setShowJoinRequest(true);
-      setJoinStatus('pending');
-    }
-  }, [table?.id, table?.qrToken]);
+        toast({
+          type: 'info',
+          title: 'Table Session Initialized',
+          description: `You are now the Session Admin for Table ${table.number}.`
+        });
+      } else {
+        setIsAdmin(false);
+        setShowJoinRequest(true);
+        setJoinStatus('pending');
+      }
+    };
+    initSession();
+    return () => { active = false; };
+  }, [table, toast]);
 
   // Connect to SSE stream for real-time join events
   useEffect(() => {
@@ -206,8 +216,9 @@ export const QRMenuView: React.FC = () => {
 
     const total = orderItems.reduce((acc, curr) => acc + (curr.price * curr.quantity), 0);
 
+    orderSeqRef.current += 1;
     const newOrder = {
-      id: `o_${Date.now()}`,
+      id: `o_${orderSeqRef.current}`,
       restaurantId: restaurant?.id || '',
       type: 'dine-in' as const,
       items: orderItems,
@@ -233,12 +244,46 @@ export const QRMenuView: React.FC = () => {
     updateTableStatus(table.id, 'occupied', activeSession);
     setOrderSent(true);
     setCart({});
-    
+
     toast({
       type: 'success',
       title: 'Order Sent to Kitchen',
       description: 'Your order has been queued. Plating will begin shortly.'
     });
+  };
+
+  const handleCallCaptainSubmit = async () => {
+    if (!table) return;
+    setIsCallingCaptain(true);
+    try {
+      const res = await fetch('/api/tables/calls', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          restaurantId: restaurant?.id || 'r1',
+          tableId: table.id,
+          tableNumber: table.number,
+          reason: callReason,
+          customNote: callCustomNote.trim(),
+        }),
+      });
+
+      if (res.ok) {
+        toast({
+          type: 'success',
+          title: 'Captain Notified!',
+          description: `Floor staff alerted for Table ${table.number} (${callReason.replace('_', ' ')}).`
+        });
+        setShowCallCaptainModal(false);
+        setCallCustomNote('');
+      } else {
+        toast({ type: 'error', title: 'Error', description: 'Failed to notify captain. Please wave to staff.' });
+      }
+    } catch {
+      toast({ type: 'error', title: 'Error', description: 'Network error calling captain.' });
+    } finally {
+      setIsCallingCaptain(false);
+    }
   };
 
   const cartTotal = Object.keys(cart).reduce((acc, id) => {
@@ -264,7 +309,7 @@ export const QRMenuView: React.FC = () => {
                 {incomingJoinRequest.participantName} wants to join Table {table?.number || ''}
               </h3>
               <p className="text-xs text-ink-soft mt-1 leading-relaxed">
-                Another guest scanned Table {table?.number || ''}'s QR code and requested permission to contribute to this order.
+                Another guest scanned Table {table?.number || ''}&apos;s QR code and requested permission to contribute to this order.
               </p>
             </div>
             <div className="flex gap-3">
@@ -331,21 +376,31 @@ export const QRMenuView: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="flex items-center gap-3 pb-3 border-b border-line">
-        <Link href="/explore">
-          <Button variant="ghost" size="sm" className="!p-1.5 rounded-full border border-line bg-bg">
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-        </Link>
-        <div>
-          <h2 className="text-base font-serif font-bold text-ink leading-tight">
-            {restaurant?.name || 'Restaurant'}
-          </h2>
-          <div className="flex items-center gap-1.5 text-xs text-ink-soft mt-1 font-medium">
-            <Shield className="w-3.5 h-3.5 text-primary" />
-            <span>Table {table?.number || ''} · {isAdmin ? 'You are Admin' : 'Shared Session'}</span>
+      <div className="flex items-center justify-between pb-3 border-b border-line">
+        <div className="flex items-center gap-3">
+          <Link href="/explore">
+            <Button variant="ghost" size="sm" className="!p-1.5 rounded-full border border-line bg-bg">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </Link>
+          <div>
+            <h2 className="text-base font-serif font-bold text-ink leading-tight">
+              {restaurant?.name || 'Restaurant'}
+            </h2>
+            <div className="flex items-center gap-1.5 text-xs text-ink-soft mt-1 font-medium">
+              <Shield className="w-3.5 h-3.5 text-primary" />
+              <span>Table {table?.number || ''} · {isAdmin ? 'You are Admin' : 'Shared Session'}</span>
+            </div>
           </div>
         </div>
+
+        <button
+          onClick={() => setShowCallCaptainModal(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition active:scale-95 shadow-xs"
+        >
+          <BellRing className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+          <span>Call Captain</span>
+        </button>
       </div>
 
       {/* Plating visual items */}
@@ -353,7 +408,7 @@ export const QRMenuView: React.FC = () => {
         <h3 className="text-xs font-bold uppercase tracking-wider text-ink-soft">
           Visual Menu
         </h3>
-        
+
         {items.map(item => (
           <Card key={item.id} className="overflow-hidden !p-0">
             <div className="p-4 flex justify-between items-start gap-4">
@@ -448,7 +503,7 @@ export const QRMenuView: React.FC = () => {
             <div>
               <h3 className="text-base font-serif font-bold text-ink">Order In Preparation</h3>
               <p className="text-xs text-ink-soft mt-1 leading-relaxed">
-                Table {table?.number || ''}'s order has been synced. The kitchen is preparing your dishes. Enjoy your dining experience!
+                Table {table?.number || ''}&apos;s order has been synced. The kitchen is preparing your dishes. Enjoy your dining experience!
               </p>
             </div>
             <div className="flex gap-2 justify-center pt-2">
@@ -462,6 +517,88 @@ export const QRMenuView: React.FC = () => {
               </Link>
             </div>
           </Card>
+        </div>
+      )}
+
+      {/* Call Captain Assistance Modal */}
+      {showCallCaptainModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="w-full max-w-sm bg-bg-card border border-line rounded-2xl p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-line">
+              <div className="flex items-center gap-2">
+                <BellRing className="w-5 h-5 text-amber-500" />
+                <h3 className="text-base font-serif font-bold text-ink">Call Table Captain</h3>
+              </div>
+              <button
+                onClick={() => setShowCallCaptainModal(false)}
+                className="text-ink-soft hover:text-ink text-sm p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-xs text-ink-soft">
+              Select your request for Table {table?.number || ''}. Your assigned captain will be alerted immediately.
+            </p>
+
+            {/* Quick Reason Badges */}
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { key: 'water' as const, label: 'Drinking Water', icon: Droplet },
+                { key: 'clean_table' as const, label: 'Clean Table', icon: Sparkles },
+                { key: 'bill' as const, label: 'Bring the Bill', icon: Receipt },
+                { key: 'call_captain' as const, label: 'General Help', icon: BellRing }
+              ].map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setCallReason(key)}
+                  className={`p-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition ${callReason === key
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-bg text-ink-soft border-line hover:text-ink'
+                    }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-ink-soft block mb-1">
+                Optional note for captain
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Extra napkins, warm water, UPI QR bill..."
+                value={callCustomNote}
+                onChange={(e) => setCallCustomNote(e.target.value)}
+                className="w-full text-xs p-2.5 border border-line rounded-xl bg-bg text-ink"
+              />
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1 text-xs"
+                onClick={() => setShowCallCaptainModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                className="flex-1 text-xs"
+                onClick={handleCallCaptainSubmit}
+                disabled={isCallingCaptain}
+              >
+                {isCallingCaptain ? 'Dispatching...' : 'Dispatch Request'}
+              </Button>
+            </div>
+          </motion.div>
         </div>
       )}
     </div>

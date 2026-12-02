@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'owner' | 'manager' | 'captain' | 'superadmin';
+export type UserRole = 'customer' | 'owner' | 'manager' | 'cashier' | 'captain' | 'head_chef' | 'superadmin';
 
 export interface UserPreferences {
   dietFilter: 'veg' | 'non-veg' | 'both';
@@ -39,6 +39,11 @@ export interface Restaurant {
   email: string;
   features: string[];
   coverImage: string;
+  upiId?: string;
+  merchantName?: string;
+  openingTime?: string;
+  closingTime?: string;
+  weeklyOff?: string;
   subscriptionPlan: 'Basic' | 'Premium' | 'Enterprise';
   subscriptionStatus: 'Active' | 'Suspended';
 }
@@ -56,7 +61,7 @@ export interface MenuItem {
   image?: string;
 }
 
-export type TableStatus = 'available' | 'occupied' | 'billing' | 'settling';
+export type TableStatus = 'available' | 'occupied' | 'booked_soon' | 'booked_later' | 'billing' | 'settling';
 
 export interface OrderItem {
   menuItemId?: string;
@@ -80,9 +85,20 @@ export interface Table {
   number: number;
   capacity: number;
   status: TableStatus;
-  counterId: string;
+  counterId?: string;
   restaurantId: string;
   qrToken: string;
+  section?: 'Indoor' | 'Outdoor' | 'VIP' | 'Hall';
+  isJoinable?: boolean;
+  hasBillBadge?: boolean;
+  upcomingBooking?: {
+    bookingId: string;
+    customerName: string;
+    partySize: number;
+    timeSlot: string;
+    startsInMinutes: number;
+    hasPreOrder?: boolean;
+  } | null;
   activeSession: ActiveSession | null;
 }
 
@@ -102,15 +118,28 @@ export interface Order {
 
 export interface Bill {
   id: string;
+  invoiceNumber?: string;
+  billingType?: 'dine_in' | 'parcel' | 'event';
   tableNumber?: number;
   restaurantId: string;
   customerName: string;
   customerPhone: string;
   paymentMode: string;
+  subtotal?: number;
+  cgst?: number;
+  sgst?: number;
+  serviceCharge?: number;
+  advanceDeducted?: number;
+  roundOff?: number;
   total: number;
   tax: number;
   discount: number;
   grandTotal: number;
+  refundStatus?: 'none' | 'requested' | 'refunded' | 'partial' | 'full' | 'None' | 'Requested' | 'Refunded';
+  refundReason?: string;
+  refundAmount?: number;
+  reprintCount?: number;
+  lastReprintedAt?: string;
   startedBy: string;
   settledBy: string;
   createdAt: string;
@@ -148,9 +177,14 @@ export interface Booking {
   timeSlot: string;
   partySize: number;
   specialRequest?: string;
-  status: 'pending' | 'confirmed' | 'declined';
+  status: 'pending' | 'confirmed' | 'declined' | 'arrived' | 'completed';
   advancePaid: number;
   tableNumber?: number;
+  slotId?: string;
+  durationHours?: number;
+  preOrderHeld?: boolean;
+  addOns?: { name: string; price: number }[];
+  preOrderItems?: OrderItem[];
   createdAt: string;
 }
 
@@ -163,9 +197,74 @@ export interface Review {
   foodRating: number;
   presentationRating: number;
   ambianceRating: number;
+  staffRating: number;
   text: string;
+  photoUrl?: string;
   createdAt: string;
   ownerResponse?: string;
+}
+
+export interface TableCall {
+  id: string;
+  restaurantId: string;
+  tableId: string;
+  tableNumber: number;
+  reason: 'call_captain' | 'water' | 'clean_table' | 'bill' | 'other';
+  customNote?: string;
+  status: 'new' | 'on_my_way' | 'done';
+  calledAt: string;
+  respondedBy?: string;
+  respondedAt?: string;
+}
+
+export interface KitchenTicketItem {
+  name: string;
+  quantity: number;
+  notes?: string;
+  isAddOn?: boolean;
+}
+
+export interface KitchenTicket {
+  id: string;
+  serialNumber: number;
+  restaurantId: string;
+  orderId?: string;
+  source: 'dine_in' | 'parcel' | 'online' | 'preorder';
+  tableNumber?: number;
+  items: KitchenTicketItem[];
+  preparationNote?: string;
+  isUrgentPreorder?: boolean;
+  status: 'pending' | 'preparing' | 'ready' | 'completed' | 'recalled';
+  createdAt: string;
+  readyAt?: string;
+  completedAt?: string;
+}
+
+export interface InventoryPartner {
+  id: string;
+  restaurantId: string;
+  name: string;
+  category: string;
+  mobile: string;
+  email?: string;
+  shopAddress?: string;
+  notes?: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  restaurantId: string;
+  name: string;
+  category: string;
+  currentStock: number;
+  unit: string;
+  minThreshold: number;
+  orderUpToLevel: number;
+  lastClosingStock?: number;
+  lastUpdatedDate?: string;
+  partnerId?: string;
+  partnerName?: string;
+  costPerUnit?: number;
 }
 
 export interface Story {
@@ -196,7 +295,13 @@ export interface Post {
   likesCount: number;
   commentsCount: number;
   createdAt: string;
-  commentsList?: any[];
+  commentsList?: { id: string; authorName: string; text: string; createdAt: string }[];
+  galleryNames?: string[];
+  mediaType?: string;
+  filterClass?: string;
+  isMockGradient?: boolean;
+  mockGradientStyle?: string;
+  detailedRatings?: { plating: number; taste: number; ambiance: number };
 }
 
 export interface Message {

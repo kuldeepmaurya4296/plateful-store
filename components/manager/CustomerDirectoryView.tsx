@@ -6,16 +6,18 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { Search, Sparkles, MessageSquare, Clock } from 'lucide-react';
 
 export const CustomerDirectoryView: React.FC = () => {
   const { user } = useAuth();
-  const { visits, reviews, users } = useApp();
+  const { visits, reviews, users, bills } = useApp();
   const { toast } = useToast();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterVipOnly, setFilterVipOnly] = useState(false);
+  const [historyCustomerId, setHistoryCustomerId] = useState<string | null>(null);
 
   const tenantVisits = visits.filter(v => v.restaurantId === user?.restaurantId);
   const tenantReviews = reviews.filter(r => r.restaurantId === user?.restaurantId);
@@ -57,13 +59,34 @@ export const CustomerDirectoryView: React.FC = () => {
     return matchesSearch;
   });
 
-  const handleSendPromo = (name: string) => {
+  const handleSendPromo = async (customerId: string, name: string) => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: customerId,
+          title: 'VIP Dining Offer',
+          message: `Special chef showcase & complimentary dessert awaiting your next visit!`
+        })
+      });
+    } catch {
+      // non-fatal
+    }
     toast({
       type: 'success',
       title: 'Promotional Story Dispatched',
-      description: `Dispatched private gourmet story showcase to ${name}'s explore feed.`
+      description: `Dispatched private gourmet story showcase to ${name}'s notification feed.`
     });
   };
+
+  const selectedCustomer = customerList.find(c => c.id === historyCustomerId);
+  const selectedCustomerVisits = selectedCustomer
+    ? tenantVisits.filter(v => v.userId === selectedCustomer.id)
+    : [];
+  const selectedCustomerBills = selectedCustomer
+    ? bills.filter(b => b.restaurantId === user?.restaurantId && (b.customerPhone === selectedCustomer.phone || b.customerName === selectedCustomer.name))
+    : [];
 
   return (
     <div className="space-y-6">
@@ -157,7 +180,7 @@ export const CustomerDirectoryView: React.FC = () => {
                 fullWidth
                 size="sm"
                 className="text-xs bg-bg border-line hover:bg-bg-alt flex gap-1 items-center justify-center"
-                onClick={() => alert(`Showing history for ${cust.name}: Dined on 2026-07-11, 2026-07-10.`)}
+                onClick={() => setHistoryCustomerId(cust.id)}
               >
                 <span>Visit History</span>
               </Button>
@@ -166,7 +189,7 @@ export const CustomerDirectoryView: React.FC = () => {
                 fullWidth
                 size="sm"
                 className="text-xs flex gap-1 items-center justify-center"
-                onClick={() => handleSendPromo(cust.name)}
+                onClick={() => handleSendPromo(cust.id, cust.name)}
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Send Promo Story</span>
@@ -180,6 +203,34 @@ export const CustomerDirectoryView: React.FC = () => {
           </div>
         )}
       </div>
+
+      <Modal
+        isOpen={Boolean(selectedCustomer)}
+        onClose={() => setHistoryCustomerId(null)}
+        title={`Visit History · ${selectedCustomer?.name || ''}`}
+      >
+        <div className="space-y-3 text-xs">
+          <div className="flex justify-between bg-bg p-3 rounded-lg border border-line">
+            <span className="text-ink-soft">Verified Visits: <strong className="text-ink">{selectedCustomerVisits.length}</strong></span>
+            <span className="text-ink-soft">Total Invoices: <strong className="text-ink">{selectedCustomerBills.length}</strong></span>
+          </div>
+          {selectedCustomerBills.length > 0 ? (
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {selectedCustomerBills.map(bill => (
+                <div key={bill.id} className="p-2.5 border border-line rounded-lg bg-bg-card flex justify-between items-center">
+                  <div>
+                    <p className="font-bold text-ink">{bill.invoiceNumber || bill.id} · Table {bill.tableNumber || 'POS'}</p>
+                    <p className="text-[10px] text-ink-soft">{new Date(bill.createdAt).toLocaleString()} · {bill.paymentMode}</p>
+                  </div>
+                  <span className="font-mono font-bold text-primary">₹{bill.grandTotal}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-ink-soft italic py-4 text-center">No settled invoices linked to this customer yet.</p>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -198,8 +198,8 @@ export const SocialManagerView: React.FC = () => {
     <div className="space-y-6">
       {/* Page Title */}
       <div>
-        <h1 className="text-xl font-serif font-bold text-ink">Manage social & marketing</h1>
-        <p className="text-xs text-ink-soft font-medium mt-0.5">Post customer stories, launch discount coupons, highlight today's special, and arrange the floor plan.</p>
+        <h1 className="text-xl font-serif font-bold text-ink">Manage social &amp; marketing</h1>
+        <p className="text-xs text-ink-soft font-medium mt-0.5">Post customer stories, launch discount coupons, highlight today&apos;s special, and arrange the floor plan.</p>
       </div>
 
       <SaaSUpgradeGate
@@ -303,7 +303,7 @@ export const SocialManagerView: React.FC = () => {
               <Card className="space-y-4">
                 <div className="flex items-center gap-1.5 border-b border-line pb-3">
                   <Star className="w-4.5 h-4.5 text-primary" />
-                  <h3 className="text-sm font-serif font-bold text-ink">Today's Special</h3>
+                  <h3 className="text-sm font-serif font-bold text-ink">Today&apos;s Special</h3>
                 </div>
 
                 <div className="space-y-4">
@@ -327,7 +327,7 @@ export const SocialManagerView: React.FC = () => {
                         <Badge variant="primary">Featured</Badge>
                       </div>
                       <p className="text-[10px] text-ink-soft italic leading-normal">
-                        "Plating: {selectedSpecial.presentationNote || 'Standard kitchen guidelines.'}"
+                        &ldquo;Plating: {selectedSpecial.presentationNote || 'Standard kitchen guidelines.'}&rdquo;
                       </p>
                     </div>
                   )}

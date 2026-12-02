@@ -44,7 +44,11 @@ import {
   Message,
   Counter,
   Visit,
-  Notification
+  Notification,
+  KitchenTicket,
+  TableCall,
+  InventoryPartner,
+  InventoryItem
 } from '../lib/db/models';
 
 // Import seed fixtures
@@ -64,7 +68,11 @@ import {
   messagesData,
   countersData,
   visitsData,
-  notificationsData
+  notificationsData,
+  kitchenTicketsData,
+  tableCallsData,
+  inventoryPartnersData,
+  inventoryItemsData
 } from './seedFixtures';
 
 async function seedDatabase() {
@@ -74,11 +82,13 @@ async function seedDatabase() {
     console.log('Successfully connected to MongoDB.');
 
     const defaultPasswordHash = await bcrypt.hash(process.env.DEFAULT_PASSWORD || 'Kuldeep@123', 10);
+    const defaultChefPinHash = await bcrypt.hash('1234', 10);
 
     // 1. Seed Users
-    const usersWithHash = usersData.map((u: any) => ({
+    const usersWithHash = usersData.map((u: Record<string, unknown>) => ({
       ...u,
-      passwordHash: defaultPasswordHash
+      passwordHash: defaultPasswordHash,
+      pinHash: u.pinCode ? defaultChefPinHash : undefined,
     }));
     await User.deleteMany({});
     await User.insertMany(usersWithHash);
@@ -159,7 +169,27 @@ async function seedDatabase() {
     await Notification.insertMany(notificationsData);
     console.log(`✓ Seeded ${notificationsData.length} Notifications`);
 
-    console.log('\n🎉 All 16 collections successfully seeded into MongoDB Atlas database!');
+    // 17. Seed KitchenTickets
+    await KitchenTicket.deleteMany({});
+    await KitchenTicket.insertMany(kitchenTicketsData);
+    console.log(`✓ Seeded ${kitchenTicketsData.length} KitchenTickets`);
+
+    // 18. Seed TableCalls
+    await TableCall.deleteMany({});
+    await TableCall.insertMany(tableCallsData);
+    console.log(`✓ Seeded ${tableCallsData.length} TableCalls`);
+
+    // 19. Seed InventoryPartners
+    await InventoryPartner.deleteMany({});
+    await InventoryPartner.insertMany(inventoryPartnersData);
+    console.log(`✓ Seeded ${inventoryPartnersData.length} InventoryPartners`);
+
+    // 20. Seed InventoryItems
+    await InventoryItem.deleteMany({});
+    await InventoryItem.insertMany(inventoryItemsData);
+    console.log(`✓ Seeded ${inventoryItemsData.length} InventoryItems`);
+
+    console.log('\n🎉 All 20 collections successfully seeded into MongoDB Atlas database!');
     process.exit(0);
   } catch (error) {
     console.error('❌ Error seeding database:', error);

@@ -7,7 +7,8 @@ export interface AuthenticatedUser {
   id: string;
   name?: string;
   email?: string;
-  role: 'superadmin' | 'owner' | 'manager' | 'captain' | 'customer';
+  phone?: string;
+  role: 'superadmin' | 'owner' | 'manager' | 'cashier' | 'captain' | 'head_chef' | 'customer';
   username: string;
   restaurantId?: string;
   counterId?: string;
@@ -30,7 +31,7 @@ export async function getAuthSession(): Promise<AuthenticatedUser | null> {
 /**
  * Checks whether the current user has one of the allowed roles.
  */
-export async function requireAuthRoles(allowedRoles: Array<'superadmin' | 'owner' | 'manager' | 'captain' | 'customer'>): Promise<{ user: AuthenticatedUser } | { error: string; status: number }> {
+export async function requireAuthRoles(allowedRoles: Array<'superadmin' | 'owner' | 'manager' | 'cashier' | 'captain' | 'head_chef' | 'customer'>): Promise<{ user: AuthenticatedUser } | { error: string; status: number }> {
   const user = await getAuthSession();
   if (!user) {
     return { error: 'Unauthorized: Authentication session required.', status: 401 };
@@ -61,10 +62,10 @@ export async function checkSaaSPlanPermission(restaurantId: string, feature: str
       return { allowed: false, error: 'Restaurant not found.' };
     }
 
-    const currentPlan = restaurant.subscriptionPlan || 'Basic';
+    const currentPlan = (restaurant.subscriptionPlan || 'Basic') as 'Basic' | 'Premium' | 'Enterprise';
     const allowedPlans = SAAS_FEATURE_TIERS[feature] || ['Basic', 'Premium', 'Enterprise'];
 
-    if (!allowedPlans.includes(currentPlan as any)) {
+    if (!allowedPlans.includes(currentPlan)) {
       return { 
         allowed: false, 
         plan: currentPlan,
@@ -73,7 +74,7 @@ export async function checkSaaSPlanPermission(restaurantId: string, feature: str
     }
 
     return { allowed: true, plan: currentPlan };
-  } catch (error: any) {
-    return { allowed: false, error: error.message };
+  } catch (error: unknown) {
+    return { allowed: false, error: error instanceof Error ? error.message : 'Permission check failed' };
   }
 }

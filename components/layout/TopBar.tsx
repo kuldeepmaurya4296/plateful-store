@@ -22,10 +22,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onMenuClick }) => {
     if (pathname.includes('/superadmin/owners')) return 'Merchant Owner Directory';
     if (pathname.includes('/superadmin/customers')) return 'Customer Account Center';
     if (pathname.includes('/manager/tables')) return 'Table Management';
+    if (pathname.includes('/manager/calendar')) return 'Pre-Booking Calendar';
+    if (pathname.includes('/kitchen')) return 'Kitchen KOT Kiosk';
     if (pathname.includes('/manager/orders')) return 'Online Orders';
-    if (pathname.includes('/manager/billing')) return 'Billing History';
+    if (pathname.includes('/manager/billing')) return 'Billing History & POS';
     if (pathname.includes('/manager/users')) return 'User & Captain Management';
-    if (pathname.includes('/manager/expenses')) return 'Expenses & Forecast';
+    if (pathname.includes('/manager/expenses')) return 'Inventory, Partners & Expenses';
     if (pathname.includes('/manager/menu')) return 'Menu Management';
     if (pathname.includes('/manager/social')) return 'Manage Social Page';
     if (pathname.includes('/manager/account')) return 'Owner Account';

@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useApp } from '@/lib/AppContext';
+import { Visit } from '@/lib/types';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { StarRating } from '@/components/ui/StarRating';
+import { useToast } from '@/components/ui/Toast';
 import { ReviewForm } from '@/features/review/components/ReviewForm';
 import { 
   Heart, 
@@ -20,6 +23,7 @@ import {
 
 export const CustomerAccountView: React.FC = () => {
   const { user, logout } = useAuth();
+  const { toast } = useToast();
   const { 
     visits, 
     restaurants, 
@@ -30,8 +34,71 @@ export const CustomerAccountView: React.FC = () => {
     updateUserProfile 
   } = useApp();
 
-  const [activeReviewVisit, setActiveReviewVisit] = useState<any | null>(null);
+  const [activeReviewVisit, setActiveReviewVisit] = useState<Visit | null>(null);
   const [activeProfileTab, setActiveProfileTab] = useState<'posts' | 'reviews' | 'visits' | 'wishlist'>('posts');
+  const [loyaltyPoints, setLoyaltyPoints] = useState<number>(150);
+  const [loyaltyTier, setLoyaltyTier] = useState<string>('Silver');
+  const [isRedeeming, setIsRedeeming] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/loyalty')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (active && data && typeof data.points === 'number') {
+          setLoyaltyPoints(data.points);
+          setLoyaltyTier(data.tier || 'Silver');
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  const handleRedeemPoints = async () => {
+    setIsRedeeming(true);
+    try {
+      const res = await fetch('/api/loyalty', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'redeem', points: 50 })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setLoyaltyPoints(data.points ?? Math.max(0, loyaltyPoints - 50));
+        toast({
+          type: 'success',
+          title: 'Voucher Redeemed',
+          description: '50 pts converted into a ₹50 dining discount voucher.'
+        });
+      } else {
+        toast({
+          type: 'error',
+          title: 'Redemption Failed',
+          description: data.error || 'Unable to redeem points.'
+        });
+      }
+    } catch {
+      toast({ type: 'error', title: 'Network Error', description: 'Could not reach rewards service.' });
+    } finally {
+      setIsRedeeming(false);
+    }
+  };
+
+  const handleCopyReferral = async () => {
+    const code = `PLATEFUL-${(user?.name || 'DINER').split(' ')[0].toUpperCase()}50`;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(code);
+      }
+      toast({
+        type: 'success',
+        title: 'Referral Copied',
+        description: `Code ${code} copied to clipboard.`
+      });
+    } catch {
+      toast({ type: 'info', title: 'Referral Code', description: `Share code: ${code}` });
+    }
+  };
   
   const [showEditModal, setShowEditModal] = useState(false);
   const [editName, setEditName] = useState(user?.name || '');
@@ -120,7 +187,7 @@ export const CustomerAccountView: React.FC = () => {
           </div>
           <p className="text-[10px] text-ink-soft font-mono">@{user?.username || 'riya.eats'}</p>
           <p className="text-xs text-ink-soft mt-1 leading-normal italic">
-            "{user?.bio || 'Gourmet enthusiast and plating reviewer.'}"
+            &ldquo;{user?.bio || 'Gourmet enthusiast and plating reviewer.'}&rdquo;
           </p>
           <div className="flex items-center gap-1 text-[10px] text-primary font-bold mt-1.5 uppercase tracking-wider">
             <MapPin className="w-3 h-3" />
@@ -144,7 +211,7 @@ export const CustomerAccountView: React.FC = () => {
           <p className="text-[10px] text-ink-soft font-medium uppercase tracking-wider mt-0.5">Bookings</p>
         </div>
         <div>
-          <p className="text-sm font-bold text-primary">150 pts</p>
+          <p className="text-sm font-bold text-primary">{loyaltyPoints} pts</p>
           <p className="text-[10px] text-ink-soft font-medium uppercase tracking-wider mt-0.5">Loyalty</p>
         </div>
       </div>
@@ -153,11 +220,11 @@ export const CustomerAccountView: React.FC = () => {
       <Card className="bg-gradient-to-r from-amber-accent/20 to-primary/10 border-primary/20 p-4 space-y-3">
         <div className="flex justify-between items-center">
           <div>
-            <span className="text-[10px] uppercase font-bold text-primary tracking-wider">Plateful Rewards · Silver Tier</span>
-            <h3 className="text-base font-serif font-bold text-ink">150 Loyalty Points</h3>
+            <span className="text-[10px] uppercase font-bold text-primary tracking-wider">Plateful Rewards · {loyaltyTier} Tier</span>
+            <h3 className="text-base font-serif font-bold text-ink">{loyaltyPoints} Loyalty Points</h3>
           </div>
-          <Button variant="primary" size="sm" onClick={() => alert('Redeemed 50 pts for ₹50 dining discount voucher!')}>
-            Redeem 50 pts
+          <Button variant="primary" size="sm" onClick={handleRedeemPoints} disabled={isRedeeming || loyaltyPoints < 50}>
+            {isRedeeming ? 'Redeeming...' : 'Redeem 50 pts'}
           </Button>
         </div>
         <p className="text-xs text-ink-soft leading-relaxed">
@@ -170,9 +237,11 @@ export const CustomerAccountView: React.FC = () => {
         <div className="flex justify-between items-center">
           <div>
             <h4 className="text-xs font-bold text-ink uppercase tracking-wider">Refer a Friend</h4>
-            <p className="text-xs text-ink-soft mt-0.5">Share code <span className="font-mono font-bold text-primary">PLATEFUL-RIYA50</span> for ₹100 dining credit.</p>
+            <p className="text-xs text-ink-soft mt-0.5">
+              Share code <span className="font-mono font-bold text-primary">PLATEFUL-{(user?.name || 'DINER').split(' ')[0].toUpperCase()}50</span> for ₹100 dining credit.
+            </p>
           </div>
-          <Button variant="outline" size="sm" onClick={() => alert('Referral link copied to clipboard!')}>
+          <Button variant="outline" size="sm" onClick={handleCopyReferral}>
             Copy Code
           </Button>
         </div>
@@ -181,14 +250,14 @@ export const CustomerAccountView: React.FC = () => {
       {/* Profile Sections tabs */}
       <div className="flex border-b border-line gap-2">
         {[
-          { id: 'posts', name: 'My Posts' },
-          { id: 'reviews', name: 'My Reviews' },
-          { id: 'visits', name: 'Visits' },
-          { id: 'wishlist', name: 'Wishlist' }
+          { id: 'posts' as const, name: 'My Posts' },
+          { id: 'reviews' as const, name: 'My Reviews' },
+          { id: 'visits' as const, name: 'Visits' },
+          { id: 'wishlist' as const, name: 'Wishlist' }
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveProfileTab(tab.id as any)}
+            onClick={() => setActiveProfileTab(tab.id)}
             className={`px-4 py-2 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               activeProfileTab === tab.id 
                 ? 'border-primary text-primary font-bold' 
@@ -228,7 +297,7 @@ export const CustomerAccountView: React.FC = () => {
             ))}
             {userPosts.length === 0 && (
               <div className="col-span-2 text-center py-8 text-xs text-ink-soft italic">
-                You haven't shared any community posts yet.
+                You haven&apos;t shared any community posts yet.
               </div>
             )}
           </div>
@@ -259,18 +328,18 @@ export const CustomerAccountView: React.FC = () => {
                     <StarRating rating={r.ambianceRating} size="sm" />
                   </div>
                 </div>
-                {r.text && <p className="text-xs text-ink-soft italic leading-relaxed">"{r.text}"</p>}
+                {r.text && <p className="text-xs text-ink-soft italic leading-relaxed">&ldquo;{r.text}&rdquo;</p>}
                 {r.ownerResponse && (
                   <div className="bg-primary-soft/10 border-l-2 border-primary p-2.5 rounded text-[10px] italic">
                     <span className="font-bold text-primary block">Owner reply:</span>
-                    "{r.ownerResponse}"
+                    &ldquo;{r.ownerResponse}&rdquo;
                   </div>
                 )}
               </Card>
             ))}
             {userReviews.length === 0 && (
               <div className="text-center py-8 text-xs text-ink-soft italic">
-                You haven't left any restaurant reviews yet.
+                You haven&apos;t left any restaurant reviews yet.
               </div>
             )}
           </div>
@@ -288,9 +357,11 @@ export const CustomerAccountView: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-primary">₹{bill.grandTotal}</span>
-                  <Button variant="outline" size="sm" onClick={() => alert('Order items reloaded into cart!')}>
-                    Reorder
-                  </Button>
+                  <Link href={`/customer/restaurant/${bill.restaurantId}`}>
+                    <Button variant="outline" size="sm">
+                      Visit Again
+                    </Button>
+                  </Link>
                 </div>
               </Card>
             ))}
@@ -363,7 +434,7 @@ export const CustomerAccountView: React.FC = () => {
             <label className="text-[10px] font-bold text-ink-soft uppercase tracking-wider">Dietary Filter</label>
             <select
               value={editDiet}
-              onChange={e => setEditDiet(e.target.value as any)}
+              onChange={e => setEditDiet(e.target.value as 'veg' | 'non-veg' | 'both')}
               className="text-xs border border-line rounded p-2 bg-bg-card text-ink"
             >
               <option value="both">Both (Veg & Non-Veg)</option>

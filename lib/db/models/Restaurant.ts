@@ -14,6 +14,11 @@ export interface IRestaurantDocument extends Document {
   email: string;
   features: string[];
   coverImage: string;
+  upiId?: string;
+  merchantName?: string;
+  openingTime?: string;
+  closingTime?: string;
+  weeklyOff?: string;
   subscriptionPlan: 'Basic' | 'Premium' | 'Enterprise';
   subscriptionStatus: 'Active' | 'Suspended';
   createdAt: Date;
@@ -35,6 +40,11 @@ const RestaurantSchema = new Schema<IRestaurantDocument>(
     email: { type: String, default: '' },
     features: [{ type: String }],
     coverImage: { type: String, default: '' },
+    upiId: { type: String, default: '' },
+    merchantName: { type: String, default: '' },
+    openingTime: { type: String, default: '12:00 PM' },
+    closingTime: { type: String, default: '11:30 PM' },
+    weeklyOff: { type: String, default: 'None' },
     subscriptionPlan: { 
       type: String, 
       enum: ['Basic', 'Premium', 'Enterprise'], 

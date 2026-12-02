@@ -3,9 +3,15 @@ import { dbConnect } from '@/lib/db/connection';
 import { Table } from '@/lib/db/models/Table';
 import { validateTableTransition } from '@/lib/tableStateMachine';
 import { sseManager } from '@/lib/realtime/sseManager';
+import { requireAuthRoles } from '@/lib/auth/serverAuth';
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const auth = await requireAuthRoles(['owner', 'manager', 'captain', 'cashier', 'superadmin']);
+    if ('error' in auth) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     await dbConnect();
     const { id } = await params;
     const body = await req.json();
@@ -14,6 +20,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const table = await Table.findOne({ id });
     if (!table) {
       return NextResponse.json({ error: 'Table not found' }, { status: 404 });
+    }
+
+    if (auth.user.role !== 'superadmin' && auth.user.restaurantId !== table.restaurantId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     const { isValid, errorMessage } = validateTableTransition(table.status, status);
@@ -39,7 +49,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     }
 
     return NextResponse.json(table);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

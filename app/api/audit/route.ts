@@ -14,13 +14,13 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (userId) filter.userId = userId;
 
     const logs = await AuditLog.find(filter).sort({ createdAt: -1 }).limit(100).lean();
     return NextResponse.json(logs);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(log, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

@@ -24,8 +24,8 @@ export async function GET(req: Request) {
         }
       ]
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         createdAt: new Date().toISOString()
       }
     }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

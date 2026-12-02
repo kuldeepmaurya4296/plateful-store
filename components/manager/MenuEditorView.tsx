@@ -5,10 +5,13 @@ import { useApp } from '@/lib/AppContext';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { MenuItem } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { useToast } from '@/components/ui/Toast';
+import { generateClientId } from '@/lib/utils/clientId';
 import { motion, AnimatePresence } from 'framer-motion';
 import { staggerContainer, listItem } from '@/lib/animations';
 import { 
@@ -35,7 +38,7 @@ export const MenuEditorView: React.FC = () => {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [editingItem, setEditingItem] = useState<any | null>(null);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
   const [formName, setFormName] = useState('');
   const [formPrice, setFormPrice] = useState('');
@@ -44,6 +47,9 @@ export const MenuEditorView: React.FC = () => {
   const [formIsAvailable, setFormIsAvailable] = useState(true);
   const [formDescription, setFormDescription] = useState('');
   const [formPresentationNote, setFormPresentationNote] = useState('');
+  const [formImage, setFormImage] = useState('');
+  const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   const currentItems = menuItems.filter(item => item.restaurantId === user?.restaurantId);
   const filteredItems = currentItems.filter(item => {
@@ -65,10 +71,12 @@ export const MenuEditorView: React.FC = () => {
     setFormIsAvailable(true);
     setFormDescription('');
     setFormPresentationNote('');
+    setFormImage('');
+    setSelectedPhotoFile(null);
     setShowAddModal(true);
   };
 
-  const handleOpenEdit = (item: any) => {
+  const handleOpenEdit = (item: MenuItem) => {
     setEditingItem(item);
     setFormName(item.name);
     setFormPrice(item.price.toString());
@@ -77,10 +85,32 @@ export const MenuEditorView: React.FC = () => {
     setFormIsAvailable(item.isAvailable);
     setFormDescription(item.description);
     setFormPresentationNote(item.presentationNote || '');
+    setFormImage(item.image || '');
+    setSelectedPhotoFile(null);
     setShowEditModal(true);
   };
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const uploadDishPhotoIfNeeded = async (): Promise<string> => {
+    if (!selectedPhotoFile) return formImage.trim();
+    setIsUploadingPhoto(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', selectedPhotoFile);
+      fd.append('category', 'menu');
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        return data.url;
+      }
+      return formImage.trim();
+    } catch {
+      return formImage.trim();
+    } finally {
+      setIsUploadingPhoto(false);
+    }
+  };
+
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formPrice) {
       toast({
@@ -91,8 +121,18 @@ export const MenuEditorView: React.FC = () => {
       return;
     }
 
+    const uploadedUrl = await uploadDishPhotoIfNeeded();
+    if (!uploadedUrl) {
+      toast({
+        type: 'error',
+        title: 'Photo Required',
+        description: 'Upload a dish photograph or provide an image URL per SRS FR-B.7.2.'
+      });
+      return;
+    }
+
     const newItem = {
-      id: `m_dyn_${Date.now()}`,
+      id: generateClientId('m_dyn'),
       restaurantId: user?.restaurantId || 'r1',
       name: formName,
       price: parseFloat(formPrice),
@@ -101,10 +141,10 @@ export const MenuEditorView: React.FC = () => {
       isAvailable: formIsAvailable,
       description: formDescription,
       presentationNote: formPresentationNote,
-      image: '/images/placeholder.jpg'
+      image: uploadedUrl
     };
 
-    addMenuItem(newItem);
+    await addMenuItem(newItem);
     setShowAddModal(false);
     toast({
       type: 'success',
@@ -113,7 +153,7 @@ export const MenuEditorView: React.FC = () => {
     });
   };
 
-  const handleEditSubmit = (e: React.FormEvent) => {
+  const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
 
@@ -126,6 +166,8 @@ export const MenuEditorView: React.FC = () => {
       return;
     }
 
+    const uploadedUrl = await uploadDishPhotoIfNeeded();
+
     const updatedFields = {
       name: formName,
       price: parseFloat(formPrice),
@@ -133,10 +175,11 @@ export const MenuEditorView: React.FC = () => {
       isVeg: formIsVeg,
       isAvailable: formIsAvailable,
       description: formDescription,
-      presentationNote: formPresentationNote
+      presentationNote: formPresentationNote,
+      ...(uploadedUrl ? { image: uploadedUrl } : {})
     };
 
-    updateMenuItem(editingItem.id, updatedFields);
+    await updateMenuItem(editingItem.id, updatedFields);
     setShowEditModal(false);
     setEditingItem(null);
     toast({
@@ -157,7 +200,7 @@ export const MenuEditorView: React.FC = () => {
     }
   };
 
-  const handleToggleAvailable = (item: any) => {
+  const handleToggleAvailable = (item: MenuItem) => {
     updateMenuItem(item.id, { isAvailable: !item.isAvailable });
     toast({
       type: 'info',
@@ -420,9 +463,23 @@ export const MenuEditorView: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" variant="primary" fullWidth className="py-2.5 flex items-center justify-center gap-1.5">
+          <FileUpload
+            label="Dish Photograph (Required)"
+            aspectRatio="1:1"
+            onChange={(file) => setSelectedPhotoFile(file)}
+          />
+
+          <Input
+            label="Or Image URL"
+            type="text"
+            value={formImage}
+            onChange={e => setFormImage(e.target.value)}
+            placeholder="https://... or /uploads/..."
+          />
+
+          <Button type="submit" variant="primary" fullWidth disabled={isUploadingPhoto} className="py-2.5 flex items-center justify-center gap-1.5">
             <Plus className="w-4 h-4" />
-            <span>Create Dish Record</span>
+            <span>{isUploadingPhoto ? 'Uploading Photo...' : 'Create Dish Record'}</span>
           </Button>
         </form>
       </Modal>
@@ -508,8 +565,22 @@ export const MenuEditorView: React.FC = () => {
             />
           </div>
 
-          <Button type="submit" variant="primary" fullWidth className="py-2.5 flex items-center justify-center gap-1.5">
-            <span>Save Dish Record</span>
+          <FileUpload
+            label="Update Dish Photograph"
+            aspectRatio="1:1"
+            onChange={(file) => setSelectedPhotoFile(file)}
+          />
+
+          <Input
+            label="Or Image URL"
+            type="text"
+            value={formImage}
+            onChange={e => setFormImage(e.target.value)}
+            placeholder="https://... or /uploads/..."
+          />
+
+          <Button type="submit" variant="primary" fullWidth disabled={isUploadingPhoto} className="py-2.5 flex items-center justify-center gap-1.5">
+            <span>{isUploadingPhoto ? 'Uploading...' : 'Save Dish Record'}</span>
           </Button>
         </form>
       </Modal>

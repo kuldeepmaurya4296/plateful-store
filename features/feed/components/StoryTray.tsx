@@ -7,13 +7,15 @@ import { X, Play, Volume2, ArrowLeft, ArrowRight, Heart, Utensils } from 'lucide
 import { Button } from '@/components/ui/Button';
 
 
+import { Story } from '@/lib/types';
+
 export const StoryTray: React.FC = () => {
   const { stories, restaurants } = useApp();
   const [activeStoryRestaurant, setActiveStoryRestaurant] = useState<string | null>(null);
   const [activeStoryIndex, setActiveStoryIndex] = useState(0);
 
   // Group stories by restaurant
-  const restaurantStories = stories.reduce((acc: { [key: string]: any[] }, story) => {
+  const restaurantStories = stories.reduce((acc: { [key: string]: Story[] }, story) => {
     if (!acc[story.restaurantId]) {
       acc[story.restaurantId] = [];
     }
@@ -24,29 +26,24 @@ export const StoryTray: React.FC = () => {
   const activeStories = activeStoryRestaurant ? restaurantStories[activeStoryRestaurant] : [];
   const currentStory = activeStories ? activeStories[activeStoryIndex] : null;
 
-  const [resolvedMediaUrl, setResolvedMediaUrl] = useState<string | null>(null);
+  const [idbMediaUrl, setIdbMediaUrl] = useState<string | null>(null);
+  const resolvedMediaUrl = currentStory?.mediaUrl?.startsWith('indexeddb://') ? idbMediaUrl : (currentStory?.mediaUrl || null);
 
   useEffect(() => {
     let active = true;
     let objectUrlToCleanup: string | null = null;
 
-    if (currentStory) {
-      if (currentStory.mediaUrl && currentStory.mediaUrl.startsWith('indexeddb://')) {
-        const key = currentStory.mediaUrl.replace('indexeddb://', '');
-        import('@/lib/indexedDb').then(({ getBlob }) => {
-          getBlob(key).then(blob => {
-            if (blob && active) {
-              const url = URL.createObjectURL(blob);
-              objectUrlToCleanup = url;
-              setResolvedMediaUrl(url);
-            }
-          });
+    if (currentStory && currentStory.mediaUrl && currentStory.mediaUrl.startsWith('indexeddb://')) {
+      const key = currentStory.mediaUrl.replace('indexeddb://', '');
+      import('@/lib/indexedDb').then(({ getBlob }) => {
+        getBlob(key).then(blob => {
+          if (blob && active) {
+            const url = URL.createObjectURL(blob);
+            objectUrlToCleanup = url;
+            setIdbMediaUrl(url);
+          }
         });
-      } else {
-        setResolvedMediaUrl(currentStory.mediaUrl || null);
-      }
-    } else {
-      setResolvedMediaUrl(null);
+      });
     }
 
     return () => {

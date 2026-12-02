@@ -49,8 +49,8 @@ export async function GET(
       },
       menu: menuItems
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('QR menu resolution error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to resolve QR token' }, { status: 500 });
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') || 'Failed to resolve QR token' }, { status: 500 });
   }
 }

@@ -9,8 +9,7 @@ const RegisterSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   username: z.string().min(3, 'Username must be at least 3 characters.').max(25, 'Username too long.'),
-  password: z.string().min(6, 'Password must be at least 6 characters.'),
-  role: z.enum(['superadmin', 'owner', 'manager', 'captain', 'customer']).optional()
+  password: z.string().min(6, 'Password must be at least 6 characters.')
 });
 
 export async function POST(req: Request) {
@@ -25,11 +24,11 @@ export async function POST(req: Request) {
     const parseResult = RegisterSchema.safeParse(body);
 
     if (!parseResult.success) {
-      const errorMsg = parseResult.error.issues.map((e: any) => e.message).join(' ');
+      const errorMsg = parseResult.error.issues.map((e: { message: string }) => e.message).join(' ');
       return NextResponse.json({ error: errorMsg }, { status: 400 });
     }
 
-    const { name, email, username, password, role } = parseResult.data;
+    const { name, email, username, password } = parseResult.data;
     const cleanUsername = username.trim().toLowerCase();
     const cleanEmail = email.trim().toLowerCase();
 
@@ -49,7 +48,7 @@ export async function POST(req: Request) {
 
     // Hash password with bcrypt
     const passwordHash = await bcrypt.hash(password, 10);
-    const assignedRole = role || 'customer';
+    const assignedRole = 'customer';
 
     // Create user in MongoDB Atlas
     const newUser = await User.create({
@@ -73,9 +72,9 @@ export async function POST(req: Request) {
         role: newUser.role
       }
     }, { status: 201 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Registration API error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to create user account' }, { status: 500 });
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') || 'Failed to create user account' }, { status: 500 });
   }
 }
 

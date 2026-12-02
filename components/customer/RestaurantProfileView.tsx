@@ -221,14 +221,14 @@ export const RestaurantProfileView: React.FC = () => {
       {/* Tabs (FR-A.4.3: Menu, Review, Stories) */}
       <div className="flex border-b border-line gap-2">
         {[
-          { id: 'menu', name: 'Menu' },
-          { id: 'reviews', name: 'Reviews' },
-          { id: 'stories', name: 'Stories' },
-          { id: 'feed', name: 'Community Feed' }
+          { id: 'menu' as const, name: 'Menu' },
+          { id: 'reviews' as const, name: 'Reviews' },
+          { id: 'stories' as const, name: 'Stories' },
+          { id: 'feed' as const, name: 'Community Feed' }
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id)}
             className={`px-4 py-2 text-xs font-bold border-b-2 transition-all cursor-pointer ${
               activeTab === tab.id 
                 ? 'border-primary text-primary font-bold' 
@@ -320,11 +320,11 @@ export const RestaurantProfileView: React.FC = () => {
                     {new Date(review.createdAt).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="text-xs text-ink-soft italic">"{review.text}"</p>
+                <p className="text-xs text-ink-soft italic">&ldquo;{review.text}&rdquo;</p>
                 {review.ownerResponse && (
                   <div className="bg-primary-soft/20 border-l-2 border-primary p-2.5 rounded-r-md text-[11px] text-ink-soft">
                     <span className="font-bold text-primary block mb-0.5">Response from Owner:</span>
-                    "{review.ownerResponse}"
+                    &ldquo;{review.ownerResponse}&rdquo;
                   </div>
                 )}
               </Card>
@@ -356,7 +356,7 @@ export const RestaurantProfileView: React.FC = () => {
                     <Sparkles className="w-6 h-6 text-primary/30" />
                   </div>
                 )}
-                <p className="text-xs text-ink-soft leading-normal">"{post.caption}"</p>
+                <p className="text-xs text-ink-soft leading-normal">&ldquo;{post.caption}&rdquo;</p>
               </Card>
             ))}
             {restaurantPosts.length === 0 && (

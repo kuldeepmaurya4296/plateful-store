@@ -6,15 +6,66 @@ import { useAuth } from '@/features/auth/context/AuthContext';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
-import { Users, Shield, Calendar, Clock, Edit2 } from 'lucide-react';
+import { Users, Shield, Calendar, Clock } from 'lucide-react';
 
 export const StaffRosterView: React.FC = () => {
   const { user } = useAuth();
-  const { users, counters, updateUserProfile } = useApp();
+  const { users, counters, updateUserProfile, refreshData } = useApp();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<'managers' | 'captains' | 'shifts'>('managers');
+  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  const [newStaffRole, setNewStaffRole] = useState<'manager' | 'captain' | 'cashier' | 'head_chef'>('captain');
+  const [newStaffName, setNewStaffName] = useState('');
+  const [newStaffUsername, setNewStaffUsername] = useState('');
+  const [newStaffPhone, setNewStaffPhone] = useState('');
+  const [newStaffPassword, setNewStaffPassword] = useState('Staff@123');
+  const [newStaffPin, setNewStaffPin] = useState('4444');
+  const [isCreatingStaff, setIsCreatingStaff] = useState(false);
+
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsCreatingStaff(true);
+    try {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newStaffName.trim(),
+          username: newStaffUsername.trim().toLowerCase(),
+          phone: newStaffPhone.trim(),
+          password: newStaffPassword,
+          pin: newStaffPin,
+          role: newStaffRole,
+          avatar: newStaffName.trim().slice(0, 2).toUpperCase() || 'ST',
+          restaurantId: user?.restaurantId || 'r1',
+          isActive: true
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast({
+          type: 'success',
+          title: 'Staff Provisioned',
+          description: `${data.name} (@${data.username}) added as ${newStaffRole}.`
+        });
+        setShowAddStaffModal(false);
+        setNewStaffName('');
+        setNewStaffUsername('');
+        setNewStaffPhone('');
+        await refreshData();
+      } else {
+        toast({ type: 'error', title: 'Error', description: data.error || 'Could not create staff account.' });
+      }
+    } catch {
+      toast({ type: 'error', title: 'Network Error', description: 'Request failed.' });
+    } finally {
+      setIsCreatingStaff(false);
+    }
+  };
 
   const restaurantStaff = users.filter(u => u.restaurantId === user?.restaurantId);
   const managers = restaurantStaff.filter(u => u.role === 'manager');
@@ -60,16 +111,16 @@ export const StaffRosterView: React.FC = () => {
       {/* Tabs */}
       <div className="flex border-b border-line gap-2">
         {[
-          { id: 'managers', name: 'Managers', icon: Shield },
-          { id: 'captains', name: 'Captains Terminal', icon: Users },
-          { id: 'shifts', name: 'Shift Assignments', icon: Calendar }
+          { id: 'managers' as const, name: 'Managers', icon: Shield },
+          { id: 'captains' as const, name: 'Captains Terminal', icon: Users },
+          { id: 'shifts' as const, name: 'Shift Assignments', icon: Calendar }
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-b-2 transition-all cursor-pointer ${
                 isActive 
                   ? 'border-primary text-primary font-bold' 
@@ -89,7 +140,17 @@ export const StaffRosterView: React.FC = () => {
           <div className="space-y-4">
             <div className="flex justify-between items-center border-b border-line pb-3">
               <h3 className="text-sm font-serif font-bold text-ink">Active Managers</h3>
-              <Button variant="primary" size="sm" className="text-xs">Add Manager</Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="text-xs"
+                onClick={() => {
+                  setNewStaffRole('manager');
+                  setShowAddStaffModal(true);
+                }}
+              >
+                Add Manager
+              </Button>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -136,7 +197,17 @@ export const StaffRosterView: React.FC = () => {
           <div className="space-y-4">
             <div className="flex justify-between items-center border-b border-line pb-3">
               <h3 className="text-sm font-serif font-bold text-ink">Captains shifting coverage</h3>
-              <Button variant="primary" size="sm" className="text-xs">Add Captain</Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="text-xs"
+                onClick={() => {
+                  setNewStaffRole('captain');
+                  setShowAddStaffModal(true);
+                }}
+              >
+                Add Captain
+              </Button>
             </div>
 
             <div className="overflow-x-auto border border-line rounded-lg">
@@ -185,8 +256,16 @@ export const StaffRosterView: React.FC = () => {
                           <Badge variant="success">Active Shift</Badge>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          <Button variant="outline" size="sm" className="scale-90 bg-bg border-line hover:bg-bg-alt">
-                            <Edit2 className="w-3.5 h-3.5" />
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              updateUserProfile(capt.id, { counterId: '', assignedTables: [] });
+                              toast({ type: 'info', title: 'Coverage Cleared', description: `${capt.name} unassigned from counter.` });
+                            }}
+                            className="scale-90 bg-bg border-line hover:bg-bg-alt text-[10px]"
+                          >
+                            Clear Counter
                           </Button>
                         </td>
                       </tr>
@@ -234,6 +313,45 @@ export const StaffRosterView: React.FC = () => {
           </div>
         )}
       </Card>
+
+      <Modal
+        isOpen={showAddStaffModal}
+        onClose={() => setShowAddStaffModal(false)}
+        title="Provision Outlet Staff Account"
+      >
+        <form onSubmit={handleCreateStaff} className="space-y-3 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Full Name" value={newStaffName} onChange={e => setNewStaffName(e.target.value)} required />
+            <Input label="Username" value={newStaffUsername} onChange={e => setNewStaffUsername(e.target.value)} required />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Phone" value={newStaffPhone} onChange={e => setNewStaffPhone(e.target.value)} placeholder="+91-98..." />
+            <div className="flex flex-col gap-1">
+              <label className="text-[10px] font-bold text-ink-soft uppercase">Role</label>
+              <select
+                value={newStaffRole}
+                onChange={e => setNewStaffRole(e.target.value as 'manager' | 'captain' | 'cashier' | 'head_chef')}
+                className="border border-line rounded px-2.5 py-2 bg-bg text-ink text-xs"
+              >
+                <option value="captain">Captain</option>
+                <option value="manager">Manager</option>
+                <option value="cashier">Cashier</option>
+                <option value="head_chef">Head Chef</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Input label="Temp Password" type="password" value={newStaffPassword} onChange={e => setNewStaffPassword(e.target.value)} required />
+            <Input label="4-Digit Shift PIN" maxLength={4} value={newStaffPin} onChange={e => setNewStaffPin(e.target.value)} required />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setShowAddStaffModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={isCreatingStaff}>
+              {isCreatingStaff ? 'Provisioning...' : 'Create Staff'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

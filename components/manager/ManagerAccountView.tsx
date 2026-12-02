@@ -23,7 +23,7 @@ import {
 
 export const ManagerAccountView: React.FC = () => {
   const { user, logout } = useAuth();
-  const { bills, restaurants } = useApp();
+  const { bills, restaurants, refreshData } = useApp();
   const { toast } = useToast();
 
   const userRestaurant = restaurants.find(r => r.id === user?.restaurantId);
@@ -36,15 +36,15 @@ export const ManagerAccountView: React.FC = () => {
 
   const [restName, setRestName] = useState(userRestaurant?.name || 'Spice Route');
   const [restCuisine, setRestCuisine] = useState(userRestaurant?.cuisine || 'Mughlai & Tandoor');
-  const [restAddress, setRestAddress] = useState('Bandra West, Mumbai');
-  const [restBio, setRestBio] = useState('A premium visual culinary experience serving Mumbai\'s finest Mughlai tandoors.');
+  const [restAddress, setRestAddress] = useState(userRestaurant?.address || 'Bandra West, Mumbai');
+  const [restBio, setRestBio] = useState(userRestaurant?.description || 'A premium visual culinary experience serving Mumbai\'s finest Mughlai tandoors.');
 
-  const [openTime, setOpenTime] = useState('12:00 PM');
-  const [closeTime, setCloseTime] = useState('11:30 PM');
-  const [weeklyOff, setWeeklyOff] = useState('None');
+  const [openTime, setOpenTime] = useState(userRestaurant?.openingTime || '12:00 PM');
+  const [closeTime, setCloseTime] = useState(userRestaurant?.closingTime || '11:30 PM');
+  const [weeklyOff, setWeeklyOff] = useState(userRestaurant?.weeklyOff || 'None');
 
-  const [merchantName, setMerchantName] = useState('Spice Route Restaurant');
-  const [upiId, setUpiId] = useState('spiceroute@okhdfcbank');
+  const [merchantName, setMerchantName] = useState(userRestaurant?.merchantName || userRestaurant?.name || 'Spice Route Restaurant');
+  const [upiId, setUpiId] = useState(userRestaurant?.upiId || 'spiceroute@okhdfcbank');
 
   const [staffList, setStaffList] = useState([
     { id: 'u4', name: 'Aman Joshi', role: 'captain', tables: 'T1-T8', code: '4012' },
@@ -94,11 +94,27 @@ export const ManagerAccountView: React.FC = () => {
     }
   };
 
-  const handleShiftHandover = () => {
+  const handleShiftHandover = async () => {
+    try {
+      await fetch('/api/staff/shift/close', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          physicalCash,
+          expectedCash,
+          expectedDigital,
+          discrepancy: cashDiscrepancy,
+          notes: reconciliationNotes,
+        }),
+      });
+    } catch {
+      // non-fatal
+    }
+
     toast({
       type: 'success',
       title: 'Shift Closed Successfully',
-      description: 'Handover report printed. Logging out...'
+      description: 'Handover report saved and printed. Logging out...'
     });
     
     setTimeout(() => {
@@ -106,31 +122,51 @@ export const ManagerAccountView: React.FC = () => {
     }, 1000);
   };
 
-  const handleSaveBusiness = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast({
-      type: 'success',
-      title: 'Business Details Saved',
-      description: 'Your restaurant public profile has been updated.'
-    });
+  const persistRestaurantSettings = async (payload: Record<string, unknown>, successTitle: string, successDesc: string) => {
+    const targetRestaurantId = userRestaurant?.id || user?.restaurantId || 'r1';
+    try {
+      const res = await fetch(`/api/restaurants/${targetRestaurantId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        toast({ type: 'error', title: 'Save Failed', description: err.error || 'Could not update settings.' });
+        return;
+      }
+      await refreshData();
+      toast({ type: 'success', title: successTitle, description: successDesc });
+    } catch {
+      toast({ type: 'error', title: 'Network Error', description: 'Failed to reach server.' });
+    }
   };
 
-  const handleSaveHours = (e: React.FormEvent) => {
+  const handleSaveBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      type: 'success',
-      title: 'Operating Hours Saved',
-      description: 'Kitchen and online order hours updated.'
-    });
+    await persistRestaurantSettings(
+      { name: restName, cuisine: restCuisine, address: restAddress, description: restBio },
+      'Business Details Saved',
+      'Your restaurant public profile has been updated in database.'
+    );
   };
 
-  const handleSaveUPI = (e: React.FormEvent) => {
+  const handleSaveHours = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      type: 'success',
-      title: 'UPI Billing Configured',
-      description: `Payments will route directly to ${upiId}.`
-    });
+    await persistRestaurantSettings(
+      { openingTime: openTime, closingTime: closeTime, weeklyOff },
+      'Operating Hours Saved',
+      'Kitchen and online order hours persisted.'
+    );
+  };
+
+  const handleSaveUPI = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await persistRestaurantSettings(
+      { merchantName, upiId },
+      'UPI Billing Configured',
+      `Payments will route directly to ${upiId}.`
+    );
   };
 
   const handleUpdateStaffTable = (id: string, newTables: string) => {

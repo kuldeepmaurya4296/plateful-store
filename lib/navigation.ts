@@ -6,16 +6,18 @@ import {
   Users, 
   Wallet, 
   ChefHat, 
-  Share2, 
-  User,
-  Search,
-  PlusSquare,
-  Film,
-  CalendarCheck,
-  MessageSquare,
-  Building,
-  QrCode,
-  LucideIcon
+  User, 
+  Search, 
+  PlusSquare, 
+  Film, 
+  CalendarCheck, 
+  Calendar,
+  MessageSquare, 
+  Building, 
+  QrCode, 
+  Flame,
+  Boxes,
+  LucideIcon 
 } from 'lucide-react';
 import { UserRole } from './types';
 
@@ -38,18 +40,39 @@ export const navigationConfig: Record<UserRole, NavItem[]> = {
   owner: [
     { name: 'Dashboard', href: '/manager', icon: Home, ownerOnly: true },
     { name: 'Tables', href: '/manager/tables', icon: Grid },
+    { name: 'Calendar', href: '/manager/calendar', icon: Calendar },
+    { name: 'Kitchen Kiosk', href: '/kitchen', icon: Flame },
     { name: 'Orders', href: '/manager/orders', icon: ShoppingCart },
     { name: 'Billing', href: '/manager/billing', icon: Receipt },
+    { name: 'Inventory & Partners', href: '/manager/expenses', icon: Boxes },
     { name: 'Menu', href: '/manager/menu', icon: ChefHat },
+    { name: 'Staff Roster', href: '/manager/staff', icon: Users, ownerOnly: true },
+    { name: 'Reviews', href: '/manager/reviews', icon: MessageSquare },
     { name: 'Account', href: '/manager/account', icon: User }
   ],
   manager: [
     { name: 'Dashboard', href: '/manager', icon: Home },
     { name: 'Tables', href: '/manager/tables', icon: Grid },
+    { name: 'Calendar', href: '/manager/calendar', icon: Calendar },
+    { name: 'Kitchen Kiosk', href: '/kitchen', icon: Flame },
     { name: 'Orders', href: '/manager/orders', icon: ShoppingCart },
+    { name: 'Billing', href: '/manager/billing', icon: Receipt },
+    { name: 'Inventory & Partners', href: '/manager/expenses', icon: Boxes },
     { name: 'Menu', href: '/manager/menu', icon: ChefHat },
     { name: 'Reviews', href: '/manager/reviews', icon: MessageSquare },
     { name: 'Account', href: '/manager/account', icon: User }
+  ],
+  cashier: [
+    { name: 'Billing & POS', href: '/manager/billing', icon: Receipt },
+    { name: 'Floor Tables', href: '/manager/tables', icon: Grid },
+    { name: 'Calendar', href: '/manager/calendar', icon: Calendar },
+    { name: 'Shift Handover', href: '/manager/account', icon: User }
+  ],
+  head_chef: [
+    { name: 'Kitchen KOT', href: '/kitchen', icon: Flame },
+    { name: 'Menu & Recipes', href: '/manager/menu', icon: ChefHat },
+    { name: 'Daily Stock Check', href: '/manager/expenses', icon: Boxes },
+    { name: 'Profile', href: '/manager/account', icon: User }
   ],
   captain: [
     { name: 'Floor Grid', href: '/captain', icon: Grid },

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/db/connection';
 import { Restaurant } from '@/lib/db/models/Restaurant';
+import { requireAuthRoles } from '@/lib/auth/serverAuth';
 
 export async function GET(req: Request) {
   try {
@@ -8,18 +9,23 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const city = searchParams.get('city');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (city) filter.city = new RegExp(city, 'i');
 
     const restaurants = await Restaurant.find(filter).lean();
     return NextResponse.json(restaurants);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireAuthRoles(['superadmin', 'owner']);
+    if ('error' in auth) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     await dbConnect();
     const body = await req.json();
     if (!body.id) {
@@ -27,7 +33,7 @@ export async function POST(req: Request) {
     }
     const restaurant = await Restaurant.create(body);
     return NextResponse.json(restaurant, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

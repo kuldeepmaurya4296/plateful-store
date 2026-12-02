@@ -46,8 +46,8 @@ export async function POST(
       forecastItem,
       expense: newExpense
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Mark purchased error:', error);
-    return NextResponse.json({ error: error.message || 'Failed to mark forecast item purchased' }, { status: 500 });
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') || 'Failed to mark forecast item purchased' }, { status: 500 });
   }
 }

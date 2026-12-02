@@ -19,7 +19,7 @@ export const LoginForm: React.FC = () => {
   const { toast } = useToast();
 
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [role, setRole] = useState<'customer' | 'owner' | 'manager' | 'captain' | 'superadmin'>('customer');
+  const [role, setRole] = useState<'customer' | 'owner' | 'manager' | 'captain' | 'head_chef' | 'superadmin'>('customer');
   const [isForgotOpen, setIsForgotOpen] = useState(false);
   
   // Sign In state
@@ -38,12 +38,13 @@ export const LoginForm: React.FC = () => {
     if (!isLoading && user) {
       if (user.role === 'customer') router.replace('/customer');
       else if (user.role === 'captain') router.replace('/captain');
+      else if (user.role === 'head_chef') router.replace('/kitchen');
       else if (user.role === 'superadmin') router.replace('/superadmin');
       else router.replace('/manager');
     }
   }, [user, isLoading, router]);
 
-  const handleRoleChange = (newRole: 'customer' | 'owner' | 'manager' | 'captain' | 'superadmin') => {
+  const handleRoleChange = (newRole: 'customer' | 'owner' | 'manager' | 'captain' | 'head_chef' | 'superadmin') => {
     setRole(newRole);
   };
 
@@ -61,6 +62,7 @@ export const LoginForm: React.FC = () => {
       });
       if (role === 'customer') router.push('/customer');
       else if (role === 'captain') router.push('/captain');
+      else if (role === 'head_chef') router.push('/kitchen');
       else if (role === 'superadmin') router.push('/superadmin');
       else router.push('/manager');
     } else {
@@ -117,11 +119,11 @@ export const LoginForm: React.FC = () => {
         else if (role === 'superadmin') router.push('/superadmin');
         else router.push('/manager');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         type: 'error',
         title: 'Error',
-        description: err.message || 'Something went wrong during registration.'
+        description: err instanceof Error ? err.message : 'Something went wrong during registration.'
       });
       setIsSubmitting(false);
     }
@@ -197,8 +199,8 @@ export const LoginForm: React.FC = () => {
             <label className="text-[10px] font-bold text-ink-soft uppercase tracking-wider block mb-1.5">
               Select Portal Role
             </label>
-            <div className="grid grid-cols-5 gap-1 bg-bg-alt p-1 rounded-lg border border-line">
-              {(['customer', 'owner', 'manager', 'captain', 'superadmin'] as const).map(r => (
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-bg-alt p-1 rounded-lg border border-line">
+              {(['customer', 'owner', 'manager', 'captain', 'head_chef', 'superadmin'] as const).map(r => (
                 <button
                   key={r}
                   type="button"
@@ -209,7 +211,7 @@ export const LoginForm: React.FC = () => {
                       : 'text-ink-soft hover:text-ink'
                   }`}
                 >
-                  {r === 'superadmin' ? 'SaaS' : r}
+                  {r === 'superadmin' ? 'SaaS' : r === 'head_chef' ? 'Kitchen' : r}
                 </button>
               ))}
             </div>
@@ -229,6 +231,7 @@ export const LoginForm: React.FC = () => {
                   role === 'owner' ? 'e.g. vikram.owner' :
                   role === 'manager' ? 'e.g. priya.manager' :
                   role === 'captain' ? 'e.g. aman.captain' :
+                  role === 'head_chef' ? 'e.g. suresh.chef' :
                   'e.g. admin.saas'
                 }
               />

@@ -93,6 +93,7 @@ export function useRealtimeSSE(options: SSEHookOptions): SSEState {
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reconnectCountRef = useRef(0);
+  const connectRef = useRef<() => void>(() => {});
 
   const connect = useCallback(() => {
     if (!restaurantId || !enabled) return;
@@ -174,11 +175,12 @@ export function useRealtimeSSE(options: SSEHookOptions): SSEState {
       console.log(`[SSE] Disconnected. Reconnecting in ${delay}ms (attempt ${reconnectCountRef.current})`);
 
       setState(prev => ({ ...prev, reconnectCount: reconnectCountRef.current }));
-      reconnectTimeoutRef.current = setTimeout(connect, delay);
+      reconnectTimeoutRef.current = setTimeout(() => connectRef.current(), delay);
     };
   }, [restaurantId, enabled]);
 
   useEffect(() => {
+    connectRef.current = connect;
     connect();
 
     return () => {

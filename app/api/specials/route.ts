@@ -19,8 +19,8 @@ export async function GET(req: Request) {
         image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800'
       }
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         publishedAt: new Date().toISOString()
       }
     }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

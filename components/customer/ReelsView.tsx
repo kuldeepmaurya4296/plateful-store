@@ -82,7 +82,20 @@ export const ReelsView: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const [reels, setReels] = useState<Reel[]>([]);
+  const [reels, setReels] = useState<Reel[]>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('plateful_reels');
+      if (stored) {
+        try {
+          return JSON.parse(stored) as Reel[];
+        } catch {
+          return MOCK_REELS;
+        }
+      }
+      localStorage.setItem('plateful_reels', JSON.stringify(MOCK_REELS));
+    }
+    return MOCK_REELS;
+  });
   const [activeReelIndex, setActiveReelIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
 
@@ -95,22 +108,6 @@ export const ReelsView: React.FC = () => {
   const [activeCommentsReelId, setActiveCommentsReelId] = useState<string | null>(null);
   const [newCommentText, setNewCommentText] = useState('');
   const [showHeartPop, setShowHeartPop] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('plateful_reels');
-      if (stored) {
-        try {
-          setReels(JSON.parse(stored));
-        } catch (e) {
-          setReels(MOCK_REELS);
-        }
-      } else {
-        setReels(MOCK_REELS);
-        localStorage.setItem('plateful_reels', JSON.stringify(MOCK_REELS));
-      }
-    }
-  }, []);
 
   const saveReels = (newReels: Reel[]) => {
     setReels(newReels);

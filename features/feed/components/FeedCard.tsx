@@ -33,10 +33,10 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
 
   const isRestaurant = post.authorType === 'restaurant';
   
-  // Custom media mockups
-  const postMedia = (post as any).galleryNames || [post.caption.split('#')[0]];
-  const isVideo = (post as any).mediaType === 'video' || (post.authorType === 'restaurant' && post.id === 'p1'); // mock or real video
-  const [mediaUrl, setMediaUrl] = React.useState<string | null>(null);
+  const postMedia = post.galleryNames || [post.caption.split('#')[0]];
+  const isVideo = post.mediaType === 'video' || (post.authorType === 'restaurant' && post.id === 'p1');
+  const [idbMediaUrl, setIdbMediaUrl] = React.useState<string | null>(null);
+  const mediaUrl = post.photoUrl?.startsWith('indexeddb://') ? idbMediaUrl : (post.photoUrl || null);
 
   React.useEffect(() => {
     let active = true;
@@ -49,12 +49,10 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
           if (blob && active) {
             const url = URL.createObjectURL(blob);
             objectUrlToCleanup = url;
-            setMediaUrl(url);
+            setIdbMediaUrl(url);
           }
         });
       });
-    } else {
-      setMediaUrl(post.photoUrl || null);
     }
 
     return () => {
@@ -118,7 +116,7 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
             {isVideo ? (
               <video
                 src={mediaUrl}
-                className={`w-full h-full object-cover ${(post as any).filterClass}`}
+                className={`w-full h-full object-cover ${post.filterClass || ''}`}
                 autoPlay={isPlaying}
                 loop
                 muted={isMuted}
@@ -130,7 +128,7 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
                 src={mediaUrl}
                 alt="Plating"
                 onError={() => setHasImageError(true)}
-                className={`w-full h-full object-cover ${(post as any).filterClass}`}
+                className={`w-full h-full object-cover ${post.filterClass || ''}`}
               />
             )}
             
@@ -143,8 +141,8 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
               </div>
             )}
           </div>
-        ) : (post as any).isMockGradient ? (
-          <div className={`w-full h-full bg-gradient-to-tr ${(post as any).mockGradientStyle} ${(post as any).filterClass} flex flex-col justify-center items-center text-center p-8 text-white relative`}>
+        ) : post.isMockGradient ? (
+          <div className={`w-full h-full bg-gradient-to-tr ${post.mockGradientStyle || ''} ${post.filterClass || ''} flex flex-col justify-center items-center text-center p-8 text-white relative`}>
             <Badge variant={post.isVeg ? 'success' : 'danger'} size="sm" className="absolute top-4 left-4 shadow-sm">
               {post.isVeg ? 'Veg' : 'Non-Veg'}
             </Badge>
@@ -214,7 +212,7 @@ export const FeedCard: React.FC<FeedCardProps> = ({ post }) => {
         {postMedia.length > 1 && (
           <>
             <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1 z-10">
-              {postMedia.map((_: any, idx: number) => (
+              {postMedia.map((_: string, idx: number) => (
                 <span
                   key={idx}
                   className={`w-1.5 h-1.5 rounded-full transition-all ${

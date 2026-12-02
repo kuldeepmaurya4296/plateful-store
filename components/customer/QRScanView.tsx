@@ -33,7 +33,7 @@ export const QRScanView: React.FC = () => {
         title: 'Camera Stream Active',
         description: 'Point your camera at a table QR code'
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Camera access error:', err);
       setCameraError('Camera access denied or unavailable. Using simulator mode.');
       setUseLiveCamera(false);

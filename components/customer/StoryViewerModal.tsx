@@ -38,8 +38,10 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
   const DURATION_MS = 5000; // 5 seconds per story
 
   useEffect(() => {
-    setCurrentIndex(initialIndex);
-    setProgress(0);
+    Promise.resolve().then(() => {
+      setCurrentIndex(initialIndex);
+      setProgress(0);
+    });
   }, [initialIndex, isOpen]);
 
   // Auto-advance progress timer

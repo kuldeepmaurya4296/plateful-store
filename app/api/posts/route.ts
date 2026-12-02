@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     const cursor = searchParams.get('cursor');
     const limit = parseInt(searchParams.get('limit') || '10', 10);
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (city && city !== 'All') {
       filter.city = new RegExp(city, 'i');
     }
@@ -38,8 +38,8 @@ export async function GET(req: Request) {
       posts,
       nextCursor
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -61,8 +61,8 @@ export async function POST(req: Request) {
       createdAt: new Date().toISOString()
     });
     return NextResponse.json(post, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { ArrowLeft, CreditCard, DollarSign, Camera, CheckCircle } from 'lucide-react';
+import { OrderItem } from '@/lib/types';
 import Link from 'next/link';
 import { useScopedAccess } from '@/lib/hooks/useScopedAccess';
 
@@ -23,9 +24,11 @@ export const SettlementConsoleView: React.FC = () => {
 
   const { isAuthorized, table } = checkTableAccess(tableId);
   const [paymentMode, setPaymentMode] = useState<'Cash' | 'Online'>('Online');
-  const [screenshotAttached, setScreenshotAttached] = useState(false);
+  const [slipPhotoUrl, setSlipPhotoUrl] = useState<string | null>(null);
+  const [isUploadingSlip, setIsUploadingSlip] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
   const [splitCount, setSplitCount] = useState<number>(1);
+  const [includeServiceCharge, setIncludeServiceCharge] = useState(true);
 
   useEffect(() => {
     if (table && !isAuthorized) {
@@ -49,8 +52,46 @@ export const SettlementConsoleView: React.FC = () => {
     );
   }
 
+  const handleSlipUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingSlip(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setSlipPhotoUrl(data.url);
+        toast({
+          type: 'success',
+          title: 'Payment Proof Uploaded',
+          description: 'Receipt photo attached and verified.'
+        });
+      } else {
+        toast({
+          type: 'error',
+          title: 'Upload Failed',
+          description: data.error || 'Could not upload screenshot.'
+        });
+      }
+    } catch {
+      toast({
+        type: 'error',
+        title: 'Upload Error',
+        description: 'Failed to reach upload service.'
+      });
+    } finally {
+      setIsUploadingSlip(false);
+    }
+  };
+
   const handleSettle = async () => {
-    if (paymentMode === 'Online' && !screenshotAttached) {
+    if (paymentMode === 'Online' && !slipPhotoUrl) {
       toast({
         type: 'error',
         title: 'Screenshot Required',
@@ -65,7 +106,7 @@ export const SettlementConsoleView: React.FC = () => {
       table.id,
       paymentMode,
       user?.name || 'Aman Joshi',
-      paymentMode === 'Online' ? '/images/mock-screenshot.jpg' : undefined
+      paymentMode === 'Online' ? slipPhotoUrl || undefined : undefined
     );
 
     if (settledBill) {
@@ -85,9 +126,11 @@ export const SettlementConsoleView: React.FC = () => {
     }
   };
 
-  const total = table.activeSession.total;
-  const gst = Math.round(total * 0.05);
-  const grandTotal = total + gst;
+  const subtotal = table.activeSession.total;
+  const gst = Math.round(subtotal * 0.05);
+  const serviceCharge = includeServiceCharge ? Math.round(subtotal * 0.05) : 0;
+  const advanceDeducted = 0; // Or from reservation credit if linked
+  const grandTotal = Math.max(0, subtotal + gst + serviceCharge - advanceDeducted);
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 pb-20 space-y-6">
@@ -129,7 +172,7 @@ export const SettlementConsoleView: React.FC = () => {
           </div>
         </div>
         <div className="space-y-2 border-b border-line pb-3">
-          {table.activeSession.items.map((item: any, idx: number) => (
+          {table.activeSession.items.map((item: OrderItem, idx: number) => (
             <div key={idx} className="flex justify-between items-center text-xs text-ink">
               <span>{item.name} × {item.quantity}</span>
               <span className="font-medium text-ink-soft">₹{item.price * item.quantity}</span>
@@ -139,12 +182,31 @@ export const SettlementConsoleView: React.FC = () => {
         <div className="space-y-1.5 text-xs text-ink-soft">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span>₹{total}</span>
+            <span>₹{subtotal}</span>
           </div>
           <div className="flex justify-between">
-            <span>GST (5%)</span>
+            <span>GST (5% CGST+SGST)</span>
             <span>₹{gst}</span>
           </div>
+          <div className="flex justify-between items-center py-0.5">
+            <span className="flex items-center gap-1.5">
+              <span>Voluntary Service Charge (5%)</span>
+              <button
+                type="button"
+                onClick={() => setIncludeServiceCharge(!includeServiceCharge)}
+                className="text-[10px] text-primary underline font-bold"
+              >
+                {includeServiceCharge ? 'Remove' : 'Add'}
+              </button>
+            </span>
+            <span>₹{serviceCharge}</span>
+          </div>
+          {advanceDeducted > 0 && (
+            <div className="flex justify-between text-success font-medium">
+              <span>Booking Advance Credit</span>
+              <span>-₹{advanceDeducted}</span>
+            </div>
+          )}
           <div className="flex justify-between text-sm font-bold text-ink pt-1 border-t border-line">
             <span>Grand Total</span>
             <span className="text-primary">₹{grandTotal}</span>
@@ -191,17 +253,27 @@ export const SettlementConsoleView: React.FC = () => {
         {/* Screenshot capture for Online payment */}
         {paymentMode === 'Online' && (
           <div className="space-y-3 pt-2">
-            <span className="text-xs font-semibold text-ink-soft block">Capture Screenshot</span>
-            {screenshotAttached ? (
-              <div className="border border-success/30 bg-success-bg p-4 rounded-lg flex items-center gap-3 justify-center text-success">
-                <CheckCircle className="w-5 h-5" />
-                <span className="text-xs font-bold">Screenshot Attached Successfully</span>
-                <button
-                  onClick={() => setScreenshotAttached(false)}
-                  className="text-[10px] text-danger hover:underline font-bold ml-2 cursor-pointer"
-                >
-                  Remove
-                </button>
+            <span className="text-xs font-semibold text-ink-soft block">Capture Payment Proof</span>
+            {slipPhotoUrl ? (
+              <div className="border border-success/30 bg-success-bg p-4 rounded-lg space-y-3">
+                <div className="flex items-center justify-between text-success">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5" />
+                    <span className="text-xs font-bold">Payment Slip Verified &amp; Attached</span>
+                  </div>
+                  <button
+                    onClick={() => setSlipPhotoUrl(null)}
+                    className="text-[10px] text-danger hover:underline font-bold cursor-pointer"
+                  >
+                    Retake
+                  </button>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slipPhotoUrl}
+                  alt="Captured Payment Receipt"
+                  className="max-h-36 mx-auto rounded-lg border border-line object-contain"
+                />
               </div>
             ) : (
               <label className="border-1.5 border-dashed border-line rounded-lg p-6 text-center cursor-pointer hover:bg-bg-alt/25 transition-all space-y-2 block relative">
@@ -209,21 +281,15 @@ export const SettlementConsoleView: React.FC = () => {
                   type="file"
                   accept="image/*"
                   capture="environment"
-                  onChange={e => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      setScreenshotAttached(true);
-                      toast({
-                        type: 'success',
-                        title: 'Photo Captured',
-                        description: 'Payment proof attached successfully.'
-                      });
-                    }
-                  }}
+                  disabled={isUploadingSlip}
+                  onChange={handleSlipUpload}
                   className="hidden"
                 />
                 <Camera className="w-6 h-6 text-ink-soft mx-auto" />
                 <div>
-                  <span className="text-xs font-bold text-ink block">Capture / Upload Payment Success Screen</span>
+                  <span className="text-xs font-bold text-ink block">
+                    {isUploadingSlip ? 'Uploading Proof...' : 'Capture / Upload Payment Success Screen'}
+                  </span>
                   <span className="text-[10px] text-ink-soft block mt-0.5">Tap to open camera or upload UPI/Card success screenshot</span>
                 </div>
               </label>

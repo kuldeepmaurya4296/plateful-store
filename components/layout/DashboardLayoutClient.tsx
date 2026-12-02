@@ -20,16 +20,20 @@ export const DashboardLayoutClient: React.FC<{ children: React.ReactNode }> = ({
     } else if (!isLoading && user) {
       if (user.role === 'customer' && !pathname.startsWith('/customer')) {
         router.replace('/customer');
-      } else if ((user.role === 'owner' || user.role === 'manager') && !pathname.startsWith('/manager')) {
+      } else if ((user.role === 'owner' || user.role === 'manager') && !pathname.startsWith('/manager') && !pathname.startsWith('/kitchen')) {
         router.replace('/manager');
-      } else if (user.role === 'captain' && !pathname.startsWith('/captain')) {
+      } else if (user.role === 'cashier' && !pathname.startsWith('/manager')) {
+        router.replace('/manager/billing');
+      } else if (user.role === 'head_chef' && !pathname.startsWith('/kitchen') && !pathname.startsWith('/manager')) {
+        router.replace('/kitchen');
+      } else if (user.role === 'captain' && !pathname.startsWith('/captain') && !pathname.startsWith('/customer/scan')) {
         router.replace('/captain');
       } else if (user.role === 'superadmin' && !pathname.startsWith('/superadmin')) {
         router.replace('/superadmin');
       }
 
       if (user.role === 'manager') {
-        const ownerOnlyRoutes = ['/manager/users', '/manager/expenses', '/manager/account'];
+        const ownerOnlyRoutes = ['/manager/users', '/manager/staff'];
         if (pathname === '/manager' || ownerOnlyRoutes.some(route => pathname.startsWith(route))) {
           router.replace('/manager/tables');
         }

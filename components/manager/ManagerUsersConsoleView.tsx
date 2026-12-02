@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useApp } from '@/lib/AppContext';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { Card } from '@/components/ui/Card';
@@ -16,18 +16,20 @@ export const ManagerUsersConsoleView: React.FC = () => {
   const { user } = useAuth();
   const { counters: mockCounters, users: allUsers } = useApp();
 
-  const [captains, setCaptains] = useState<Array<{ id: string; name: string; username: string; counter: string; status: string }>>([]);
+  const [extraCaptains, setExtraCaptains] = useState<Array<{ id: string; name: string; username: string; counter: string; status: string }>>([]);
+  const [deletedIds, setDeletedIds] = useState<string[]>([]);
 
-  useEffect(() => {
+  const captains = useMemo(() => {
     const list = allUsers.filter(u => u.role === 'captain' && (u.restaurantId === user?.restaurantId || !u.restaurantId || u.restaurantId === 'r1'));
-    setCaptains(list.map(u => ({
+    const mapped = list.map(u => ({
       id: u.id,
       name: u.name,
       username: u.username,
       counter: u.counterId === 'c1' ? 'Counter 1' : 'Counter 2',
       status: u.id === 'u4' ? 'Active' : 'Off Shift'
-    })));
-  }, [allUsers, user?.restaurantId]);
+    }));
+    return [...mapped, ...extraCaptains].filter(c => !deletedIds.includes(c.id));
+  }, [allUsers, user?.restaurantId, extraCaptains, deletedIds]);
 
   const tenantCounters = mockCounters.filter(c => c.restaurantId === user?.restaurantId);
 
@@ -56,7 +58,7 @@ export const ManagerUsersConsoleView: React.FC = () => {
       status: 'Active'
     };
 
-    setCaptains(prev => [...prev, newCap]);
+    setExtraCaptains(prev => [...prev, newCap]);
     setShowAddModal(false);
     
     setNewCaptainName('');
@@ -70,7 +72,7 @@ export const ManagerUsersConsoleView: React.FC = () => {
   };
 
   const handleDeleteCaptain = (id: string, name: string) => {
-    setCaptains(prev => prev.filter(c => c.id !== id));
+    setDeletedIds(prev => [...prev, id]);
     fullToast({
       type: 'warning',
       title: 'Credentials Revoked',

@@ -12,7 +12,7 @@ export async function GET(req: Request) {
     const cuisine = searchParams.get('cuisine');
     const minRating = searchParams.get('minRating');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (city && city !== 'All') {
       filter.city = new RegExp(city, 'i');
     }
@@ -33,8 +33,7 @@ export async function GET(req: Request) {
 
     const restaurants = await Restaurant.find(filter).sort({ rating: -1 }).limit(20).lean();
 
-    // Optionally search menu items if query provided
-    let matchingDishes: any[] = [];
+    let matchingDishes: unknown[] = [];
     if (query.trim().length > 1) {
       matchingDishes = await MenuItem.find({
         $or: [
@@ -51,8 +50,8 @@ export async function GET(req: Request) {
       restaurants,
       dishes: matchingDishes
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Search API error:', error);
-    return NextResponse.json({ error: error.message || 'Search failed' }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Search failed' }, { status: 500 });
   }
 }

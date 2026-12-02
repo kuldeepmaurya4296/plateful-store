@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Plateful · clickable prototype</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark;--bg:#FAF7F2;--cd:#fff;--ink:#221E18;--mu:#5B5246;--ln:#E3D9C8;--ac:#C1502E;--so:#F1DCCB;--p1:#E3DDD2;--p2:#F1EAE0;--zg:#E3F3EA;--zr:#F6E2E6;--zy:#FBF0D6;--zx:#D9D4CB}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1B1915;--cd:#26231E;--ink:#F3EDE4;--mu:#B8AD9C;--ln:#3A352D;--ac:#E88A6B;--so:#4A2E22;--p1:#3A352D;--p2:#2E2A24;--zg:#1F3A2A;--zr:#4A2229;--zy:#4A3E1A;--zx:#3A352D}}
+:root[data-theme=dark]{--bg:#1B1915;--cd:#26231E;--ink:#F3EDE4;--mu:#B8AD9C;--ln:#3A352D;--ac:#E88A6B;--so:#4A2E22;--p1:#3A352D;--p2:#2E2A24;--zg:#1F3A2A;--zr:#4A2229;--zy:#4A3E1A;--zx:#3A352D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header,main{max-width:900px;margin:0 auto;padding:14px 16px}
+h1{font-size:18px;margin:0 0 4px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.bar button{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--cd);color:var(--ink);cursor:pointer}
+.bar button.on{background:var(--so);border-color:var(--ac);font-weight:600}
+.sl button{font-size:12px;padding:5px 10px;border-radius:8px}
+label{font-size:13px;color:var(--mu)}
+.stage{display:flex;justify-content:center;margin:14px 0}
+.dev{background:var(--cd);border:1px solid var(--ln);border-radius:18px;display:flex;overflow:hidden;max-width:100%}
+.phone{width:340px;height:620px}.wide{width:860px;min-height:520px}
+.m{flex:1;min-width:0;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.sb{width:104px;flex:none;border-right:1px solid var(--ln);padding:10px 6px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu)}
+.sb span{padding:6px 8px;border-radius:6px}.sb .on{background:var(--so);color:var(--ink);font-weight:600}
+.h{font-size:16px;font-weight:600}.t{font-size:12.5px;color:var(--mu)}
+.r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--ln)}
+.r b{font-weight:600;text-align:right}
+.b,.o{border-radius:9px;padding:10px;text-align:center;font-weight:600}
+.b{background:var(--ink);color:var(--bg)}.o{border:1px solid var(--mu)}
+.i{border:1px solid var(--ln);border-radius:8px;padding:9px;color:var(--mu);font-size:13px}
+.ch{display:flex;flex-wrap:wrap;gap:4px}
+.c{border:1px solid var(--ln);border-radius:999px;padding:4px 10px;font-size:12px}.c.on{background:var(--so);border-color:var(--ac)}
+.p{height:70px;border-radius:8px;background:repeating-linear-gradient(45deg,var(--p1),var(--p1) 6px,var(--p2) 6px,var(--p2) 12px);flex:none}
+.n{display:flex;justify-content:space-around;border-top:1px solid var(--ln);padding-top:8px;margin-top:auto;font-size:13px;color:var(--mu)}
+.n .on{color:var(--ink);font-weight:600}
+.tb{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--ln);font-size:13px}
+.tb span{padding:6px 0;color:var(--mu)}.tb .on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ac)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tg div{height:38px;border-radius:7px}
+.zg{background:var(--zg)}.zr{background:var(--zr)}.zy{background:var(--zy)}.zx{background:var(--zx)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:60px}.bars div{flex:1;background:var(--ac);border-radius:3px 3px 0 0}
+.st{display:flex;align-items:center;gap:10px}
+.st button,.mb{font:inherit;border:1px solid var(--mu);background:var(--cd);color:var(--ink);border-radius:8px;cursor:pointer}
+.st button{width:32px;height:32px;font-size:16px}.mb{font-size:12px;padding:5px 8px}
+.dn{opacity:.45;text-decoration:line-through}
+.qrp{display:flex;gap:12px;align-items:center;padding:6px 0}
+.qr{display:grid;grid-template-columns:repeat(9,1fr);width:76px;height:76px;gap:1px;background:#fff;padding:4px;flex:none}
+.qr i{background:#fff}.qr i.k{background:#221E18}
+[data-go],[data-t]{cursor:pointer}[data-go]:hover,[data-t]:hover{filter:brightness(.96)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body.hl [data-go]{outline:2px dashed var(--ac);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.sp{display:flex;gap:10px;flex:1;min-height:0}.pm{flex:3;min-width:0;display:flex;flex-direction:column;gap:8px}.ps{flex:1;min-width:150px;border-left:1px solid var(--ln);padding-left:10px;display:flex;flex-direction:column;gap:6px;font-size:12px}.tg5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tl{border-radius:7px;padding:8px;font-size:12px;display:flex;flex-direction:column;cursor:pointer;min-height:38px}.tl.sel{outline:3px solid #2F6FA8}.hd{font-weight:600;background:var(--zg);padding:6px 8px;border-radius:6px}.hd2{font-weight:600;font-size:14px}.tbl .r{padding:4px 0;font-size:11.5px}.rs{background:var(--so)}.dis{opacity:.5}.lk{color:var(--ac);text-decoration:underline;cursor:pointer}.bn{background:var(--so);border-radius:8px;padding:8px 10px;font-size:13px}.in{width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;padding:7px;background:var(--cd);color:var(--ink);font:inherit}.fg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kc{border:1px solid var(--ln);border-radius:10px;padding:8px;display:flex;flex-direction:column}.kc b{font-size:16px}.r2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}.pb{flex:1;height:8px;background:var(--p2);border-radius:4px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}.pie{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--ac) 0 40%,#2F6FA8 0 70%,#6E7456 0 90%,#B8862E 0 100%)}.chh{display:flex;margin-left:44px;font-size:10px;color:var(--mu)}.chh span{flex:1}.cr{display:flex;border-top:1px solid var(--ln);height:40px}.rl{width:44px;flex:none;font-size:12px;font-weight:600;padding-top:12px}.ct{position:relative;flex:1;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),var(--ln) calc(100%/12 - 1px),var(--ln) calc(100%/12))}.ev{position:absolute;top:4px;bottom:4px;border-radius:6px;padding:3px 5px;font-size:10px;line-height:1.2;color:#fff;overflow:hidden;cursor:pointer;box-sizing:border-box}.ev.on{background:#C1502E}.ev.mg{background:#2F6FA8}.ev.blk{background:repeating-linear-gradient(45deg,#CFC8BA,#CFC8BA 6px,#E6E0D4 6px,#E6E0D4 12px);color:#3B352C}.ev.hold{background:#E6EEF6;color:#1F4A73;border:2px dashed #2F6FA8}.ev.sl{outline:3px solid var(--ink);outline-offset:1px}.lg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:11px;color:var(--mu)}.lg .ev{position:static;display:inline-block;width:14px;height:12px;padding:0;cursor:default}.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mc{border:1px solid var(--ln);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;font-size:12px}.mc.sl{outline:3px solid var(--ac)}.mc.add{align-items:center;justify-content:center;color:var(--mu);min-height:110px}.mn{font-weight:600}.mp{display:flex;align-items:center;gap:5px;color:var(--mu)}.vd{width:11px;height:11px;border:2px solid;border-radius:3px;display:inline-block;position:relative}.gv{color:#2E7D4F}.nv{color:#B3261E}.vd:after{content:'';position:absolute;inset:2px;border-radius:50%;background:currentColor}.gt{display:grid;grid-template-columns:1.2fr 1.2fr .9fr 1fr 1.6fr;gap:6px;align-items:center}.gt4{display:grid;grid-template-columns:1fr 1.6fr 1fr 1.2fr;gap:6px;align-items:center}.gh{font-size:11px;color:var(--mu);font-weight:600}.acc{background:var(--ac)!important;color:#fff!important}#pop{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;gap:12px;align-items:center;max-width:92%}#pop.show{display:flex}#pop b{cursor:pointer;text-decoration:underline}</style></head><body>
+<header><h1>Plateful · clickable prototype</h1><p class="sub">Pick an app, then click buttons, tabs, rows and tables inside the screen to move around. Tap “Highlight clickable areas” to see what responds.</p>
+<div class="bar" id="apps" role="tablist" aria-label="Apps"></div>
+<div class="bar sl" id="list" aria-label="Screens"></div>
+<label><input type="checkbox" id="hl"> Highlight clickable areas</label></header>
+<main><div class="stage" id="stage"></div><p class="sub" id="cap"></p></main>
+<div id="pop" role="alert"></div><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const APPS=[['c','Customer app'],['r','Restaurant web app'],['p','Captain app'],['k','Kitchen app'],['w','Plateful website']];
+const SB=[['Home','r-home'],['Tables','r-tables'],['Online orders','r-online'],['Billing','r-billing'],['Users','r-users'],['Inventory','r-expenses'],['Load menu','r-menu'],['Social page','r-social'],['Franchise','r-franchise'],['Account','r-account']];
+const AM={'r-charges':'r-home','r-manage':'r-tables','r-calendar':'r-tables','r-bsettings':'r-tables','r-addons':'r-social','r-partners':'r-expenses'};
+const NOSB=['r-signup','r-plan','r-login'];
+const NAVC='n:Home>c-home,Search>c-search,Account>c-account';
+const NAVP='n:Tables>p-tables,Bookings>p-bookings,Calls>p-calls';
+const S=[
+['c-login','Sign-up and login',`h:Create your account
+i:Name
+i:Mobile · Verify
+i:Email · Verify
+c:Male,Female,Other
+i:Password
+b:Next>c-home
+o:Log in with OTP>c-home`],
+['c-home','Home feed',`r:Mumbai ▾|QR scan>c-qr
+c:Veg,Both,Non-veg
+c:Spice route>c-story,Grill house>c-story,Cafe mocha>c-story
+p
+r:Spice route, Bandra · 4.6|Truffle butter naan>c-outlet
+p
+r:Grill house, Andheri · 4.3|Smoked lamb chops>c-outlet
+${NAVC}`],
+['c-story','Story viewer',`t:Spice route · 2h
+p
+h:Today’s special: tandoori platter
+i:Reply to story
+o:Back to feed>c-home`],
+['c-search','Search',`i:Search outlets
+r:Spice route|4.6>c-outlet
+r:Grill house|4.3>c-outlet
+r:Cafe mocha|4.5>c-outlet
+${NAVC}`],
+['c-outlet','Outlet page',`r:Spice route · Bandra|4.6
+T:Menu,Reviews,Stories
+r:Volcano paneer tikka|₹320
+r:Galouti dream|₹450
+b:Book a table>c-book
+o:Order online>c-order
+o:Wishlist|Added to Wishlist (demo)`],
+['c-book','Book a table',`T:Dine-in table,Party / event
+c:Tue 17,Wed 18,Thu 19
+N:Guests,2
+t:Slots · 3 hours each
+r:12:00 PM – 3:00 PM|₹200>c-extras
+r:6:30 PM – 9:30 PM|₹300>c-extras
+r:7:00 PM – 10:00 PM|₹300>c-extras
+t:9:00 PM – 12:00 AM · no table free for 2 guests
+o:Choose your table (optional view)>c-choose
+t:Need 3 or more slots? Call the restaurant.`],
+['c-choose','Choose your table',`t:Party of 2 · 6:30 PM – 9:30 PM
+S:g,x,g,x,g,g,x,g>c-extras
+t:Green bookable · Grey booked
+b:Continue>c-extras`],
+['c-extras','Extras and payment',`i:Note (remarks only, no charge)
+r:Vanilla cake · 500 g|₹400
+r:Petal writing: Happy Birthday|₹700
+t:Pre-order · pay at the bill
+N:Masala soda,2
+r:Pay now|₹1,300 + taxes
+b:Pay ₹1,300 + taxes>c-confirm`],
+['c-confirm','Booking confirmed',`h:Booking confirmed
+r:Table|5
+r:Slot|Tue 17 Nov · 6:30–9:30 PM
+r:Add-ons|Paid
+b:My bookings>c-bookings`],
+['c-bookings','My bookings',`h:My bookings
+r:Spice Route · Table 5|Confirmed
+t:Pre-order · edit until 6:00 PM
+N:Masala soda,2
+N:Hara bhara kebab,1
+b:Save|Pre-order saved (demo)
+o:Reschedule · Cancel|Reschedule once within 3 working days (demo)
+o:I’ve arrived · scan table QR>c-qr`],
+['c-qr','Table QR menu and Call captain','W:cqr'],
+['c-join','Join request',`h:Rahul wants to join your table
+t:Accepting starts the session and sends your pre-order to the kitchen.
+b:Accept>c-qr
+o:Deny>c-qr`],
+['c-order','Order online',`T:Pickup,Delivery
+r:2× Paneer tikka|₹540
+r:Naan|₹60
+i:Delivery address
+b:Pay and place order>c-track`],
+['c-track','Order tracking',`h:Token 42
+t:Pending → Accepted → Preparing → Ready
+o:Back to feed>c-home`],
+['c-review','Review',`t:09:42 left to review
+r:Food|★★★★☆
+r:Presentation|★★★★★
+r:Ambiance|★★★☆☆
+r:Staff & Service|★★★★☆
+i:Photo and a few words
+b:Submit>c-account`],
+['c-account','Account',`h:Riya Kapoor
+r:My bookings|›>c-bookings
+r:Past orders|›
+r:Preferences|Veg · Both · Non-veg
+r:Rate your last visit|09:42 left>c-review
+o:Log out>c-login
+${NAVC}`],
+['r-signup','Sign-up and verification',`h:Register your outlet
+i:Owner name · Email · Mobile (Verify)
+i:FSSAI licence · GSTIN · ID proof
+i:Password · Re-write password
+b:Next · choose plan>r-plan`],
+['r-plan','Subscription',`h:Plan
+r:Demo|5 days free
+r:Monthly|₹1,000
+r:6 months|₹4,000
+r:Yearly|₹7,000
+b:Pay and activate>r-login`],
+['r-login','Login',`h:Staff login
+i:Outlet (type to search, or outlet code)
+i:Username
+i:Password
+b:Log in>r-home`],
+['r-home','Home dashboard','W:home'],
+['r-charges','Bill charges and settings',`h:Bill charges and settings
+r:GST|On · rate editable
+r:Service charge|Off · voluntary
+r:Other charges|Packaging · Delivery
+t:Changes apply to new bills only.
+b:Save>r-home`],
+['r-tables','Table management and billing','W:tables'],
+['r-manage','Manage tables (new)',`h:Manage tables
+M
+o:Back to table management>r-tables`],
+['r-calendar','Manage pre-booking','W:calendar'],
+['r-bsettings','Booking settings',`r:Slot start times|9:00 · 10:00 · 6:30 PM
+r:Table charge|₹200 flat
+r:Party charge|₹3,000 · hall half
+r:Time bands|Off
+r:Table hold|15 min · party 30
+r:Choose your table|Off
+b:Save>r-tables`],
+['r-online','Online orders',`R:#1042 · Paneer tikka ×2 · ₹540|Pending · auto-accepts in 60 s
+R:#1041 · Galouti dream · ₹620|Preparing
+R:#1040 · Cocoa cloud ×3 · ₹750|Ready
+b:Accept|Order accepted and sent to the kitchen (demo)
+o:Reject|Rejected with a reason and refunded (demo)
+r:Online orders|Open`],
+['r-billing','Billing history',`i:Bill no · Customer · Date · Table · Cashier
+c:All,Urgent,Normal
+r:#B-2291 · Table 6|₹1,240 · UPI
+r:#B-2290 · Table 2|₹860 · Cash
+r:#B-2289 · Table 9|₹2,140 · Card
+o:Reprint|Sent to the printer (demo)
+o:Download selected|Downloaded (demo)`],
+['r-users','User, captain and device management','W:users'],
+['r-expenses','Inventory and expenses','W:inventory'],
+['r-partners','Inventory partners','W:partners'],
+['r-menu','Load menu','W:menu'],
+['r-social','Manage social page',`T:Stories,Discount ads,Today’s special,Table arrangement,Booking add-ons>r-addons
+i:Upload story or photo (Veg / Non-veg tag)
+r:Happy hour|5–7 PM · ends 30 Nov
+r:Today’s special|Tandoori platter
+o:Mark story permanent|Story kept permanently (demo)`],
+['r-addons','Booking add-ons',`h:Cakes, flowers and tags
+r:Vanilla cake · 500 g · 12 h notice|₹400 · Available
+r:Butterscotch cake · 500 g|₹450 · Currently unavailable
+r:Red velvet cake · 500 g|₹500 · Out of order
+h:Decoration (party bookings only)
+r:Balloon arch|₹3,500 · Available today
+r:Theme set-up|₹6,500 · Currently unavailable
+b:+ Add item|Add-on form opens (demo)
+o:Back>r-social`],
+['r-franchise','Manage franchise (Phase 2)','W:franchise'],
+['r-account','Account',`h:Priya Nair · Cashier
+t:Shift started 6:00 PM
+r:Bills settled|23
+r:Cash taken|₹14,200
+b:Log off>r-login`],
+['p-login','Login',`h:Captain login
+i:Username
+i:Password
+b:Log in>p-tables
+t:Credentials are issued by your manager`],
+['p-tables','Table grid',`t:Counter 1 · Tables 1–10
+S:g,r,g,y,g,x,r,g,g,g>p-order
+t:Green free · Red occupied · Yellow bill requested · Grey booked
+${NAVP}`],
+['p-order','Order taking',`t:Table 4
+i:Customer name (optional)
+r:Volcano paneer tikka|₹320
+r:Galouti dream|₹450
+i:Preparation notes
+b:Continue>p-sent
+o:Request bill|Table turns yellow (demo)`],
+['p-sent','Order sent',`h:Order sent to the kitchen
+t:Table 4 is updated on the console.
+b:Proceed to settlement>p-settle
+o:Add items>p-order
+o:Back to main screen>p-tables`],
+['p-settle','Settlement',`h:Table 4 · ₹770
+c:Cash,Online
+p
+t:Online: photograph the payment-success slip. Cash skips this.
+b:Complete settlement>p-tables`],
+['p-bookings','Bookings and arrival',`t:Today · Counter 1
+R:7:00 PM · Table 5 · Riya K.|Pre-order ready to send
+b:Arrived|Pre-order sent to the kitchen as an urgent ticket (demo)
+o:Hold pre-order|Pre-order held until the booker arrives (demo)
+R:7:30 PM · Table 8 · Aman S.|Arrived 7:26
+${NAVP}`],
+['p-calls','Calls from tables','W:calls'],
+['k-board','Kitchen board',`h:Kitchen · Spice Route
+R:PRE-ORDER, URGENT · Table 5 · Riya K.|2× Masala soda · 1× Hara bhara kebab
+R:#14 Table 4 · 06:12|Volcano paneer tikka (less spicy) · Galouti dream · 2× Garlic naan (ADD-ON)
+R:#15 Parcel · 12:40|2× Veg biryani (extra raita)
+R:#16 Online 1042 · 21:05|2× Paneer tikka · 1× Naan
+o:Recently done>k-done
+o:Manage inventory>k-inventory`],
+['k-done','Recently done',`h:Recently done · recall within 10 min
+r:#13 Table 2|Ready 7:31
+r:#12 Parcel|Ready 7:28
+o:Recall|Recalled to the board (demo)
+o:Back to board>k-board`],
+['k-inventory','Manage inventory (head chef)','W:chef'],
+['w-dir','Franchise directory (Phase 2)',`i:Search outlet, city, investment
+r:Spice Route · Mumbai|₹25–40L>w-apply
+r:Grill House · Pune|₹15–20L>w-apply
+t:Only outlets that opted in are listed.`],
+['w-apply','Franchise application (Phase 2)',`h:Apply to Spice Route
+i:Name · Mobile · Email (OTP verified)
+i:City and proposed location
+i:Investment capacity · experience
+t:I consent to share this with Spice Route only.
+b:Send application|Application sent to Spice Route (demo)
+o:Back>w-dir`]];
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+let cur='',BR=null;
+const TB2=(a,t,on)=>`<span class="${on?'on':''}" data-a="${a}" role="button" tabindex="0">${E(t)}</span>`;
+const A2=(a,t,on)=>`<span class="c${on?' on':''}" data-a="${a}" role="button" tabindex="0">${E(t)}</span>`;
+const BT=(a,t,k)=>`<div class="${k||'b'}" data-a="${a}" role="button" tabindex="0">${E(t)}</div>`;
+const TT=(m,t,k)=>`<div class="${k||'o'}" data-t="${E(m)}" role="button" tabindex="0">${E(t)}</div>`;
+const GO=(g,t)=>`<div class="o" data-go="${g}" role="button" tabindex="0">${E(t)}</div>`;
+const TS=[['T1','free','Indoor'],['T2','occ','Indoor'],['T3','free','Indoor'],['T4','occ','Indoor'],['T5','book','Indoor'],['T6','free','Indoor'],['T7','occ','Indoor'],['T8','soon','Indoor'],['O1','free','Outdoor'],['O2','free','Outdoor'],['O3','occ','Outdoor'],['O4','free','Outdoor'],['V1','free','VIP'],['V2','book','VIP']];
+const TI={T2:{c:'Riya K.',q:1,i:[['Veg Biryani Chef Special',1,200],['Filter Coffee',1,25],['Indian taco',1,120],['Egg Cheese Burger',1,250]]},T4:{c:'Aman S.',q:1,br:1,i:[['Volcano paneer tikka',1,320],['Galouti dream',1,450]]},T7:{c:'Walk-in guest',q:0,by:'captain Aman',i:[['Masala soda',2,180]]},O3:{c:'Meera D.',q:1,i:[['Hara bhara kebab',1,260]]},T5:{b:'Riya K. · 7:00–10:00 PM · 2 guests',p:'Pre-order: 2× Masala soda, 1× Hara bhara kebab'},T8:{b:'Priya M. · 7:30 PM (starts in 20 min) · 4 guests',p:'No pre-order'},V2:{b:'Anil K. · 8:00 PM · party of 6',p:'Pre-order: 6× Welcome drink'}};
+let TB={sec:'All',sel:null,tab:'Dine In'};
+function vTables(){const cls={free:'zg',occ:'zr',book:'zx',soon:'zy'},lab={free:'Available',occ:'Occupied',book:'Booked',soon:'Booked · soon'};
+const tot=k=>TI[k]&&TI[k].i?TI[k].i.reduce((a,x)=>a+x[2],0):0;
+const g=TS.filter(t=>TB.sec=='All'||t[2]==TB.sec).map(t=>{const a=tot(t[0]),d=TI[t[0]]||{};return `<div class="tl ${cls[t[1]]}${TB.sel==t[0]?' sel':''}" data-a="tsel|${t[0]}" role="button" tabindex="0"><b>${t[0]}</b><span>${lab[t[1]]}${d.br?' · Bill':''}${a?' · Rs '+a:''}</span></div>`}).join('');
+let side='<div class="t">Select a table to see its order.</div>';
+if(TB.sel){const k=TB.sel,s=TS.find(t=>t[0]==k)[1],d=TI[k]||{};
+side='<div class="tb">'+['Dine In','PickUp/Delivery','Quick Bill'].map(x=>TB2('ttab|'+x,x,TB.tab==x)).join('')+'</div>';
+if(TB.tab!='Dine In')side+=`<div class="t">${TB.tab} bill entry (demo)</div>`;
+else if(s=='occ'){side+=`<div class="tb"><span class="on">Order/KOT</span><span>Billing</span></div><div class="hd">Bill ${k.slice(1)} · ${k}</div><div class="t">${d.q?'Scanned the table QR: <b>'+d.c+'</b> (mobile verified)':'Order taken by '+d.by+' for '+d.c}</div><div class="tbl"><div class="r"><span>Item Name</span><span>Qty</span><span>Amount</span></div>${d.i.map(x=>`<div class="r"><span>${x[0]}</span><span>${x[1]}</span><span>${x[2]}</span></div>`).join('')}</div><div class="r"><b>Total:</b><b>${tot(k)}</b></div>`+TT('Bill saved and sent to the printer (demo)','Print & Save Bill','b')+TT('Bill settled. The table is free again (demo)','Settle Bill')}
+else if(s=='free')side+=`<div class="hd">${k} · Available</div><div class="t">No open order.</div>`+TT('New order started (demo)','Start order','b');
+else side+=`<div class="hd">${k} · ${s=='soon'?'Booked, starts soon':'Booked'}</div><div class="t">${d.b}</div><div class="t">${d.p}</div>`+TT('Marked arrived. The pre-order went to the kitchen as an urgent ticket (demo)','Mark arrived','b')+GO('r-calendar','Open booking calendar')}
+return `<div class="sp"><div class="pm"><div class="tb">${['All','Indoor','Outdoor','VIP'].map(x=>TB2('tsec|'+x,x,TB.sec==x)).join('')}</div><div class="tg5">${g}</div><div class="t">Green Available · Red Occupied · Grey Booked · Yellow Booked, starts within 30 minutes · Blue outline Selected · Bill badge: bill requested</div><div class="ch"><span class="c" data-go="r-manage" role="button" tabindex="0">Manage tables</span><span class="c" data-go="r-calendar" role="button" tabindex="0">Manage pre-booking</span><span class="c" data-go="r-bsettings" role="button" tabindex="0">Booking settings</span><span class="c" data-t="Refreshed (demo)" role="button" tabindex="0">Refresh</span></div></div><div class="ps">${side}</div></div>`}
+const CR=['T1','T2','T3','T4','T5','T6','Hall'];
+const CE=[['T1',20,3,'hold','Tentative hold','8:00–11:00 PM · expires in 24 h'],['T2',12,3,'on','Aman S. · Online','12:00–3:00 PM · 2 guests'],['T3',18.5,3,'mg','Priya M. · Phone','6:30–9:30 PM · 3 guests'],['T4',12,6,'blk','Blocked · private event','12:00–6:00 PM · private event'],['T5',19,3,'on','Riya K. · Online','7:00–10:00 PM · 2 guests'],['T6',13,3,'mg','Meera D. · Visit','1:00–4:00 PM · 2 guests'],['Hall',17,3,'on','Birthday · Online','5:00–8:00 PM · 20 guests']];
+let CAL={sel:4};
+function vCal(){const rows=CR.map(r=>`<div class="cr"><span class="rl">${r}</span><div class="ct">${CE.map((e,i)=>e[0]==r?`<div class="ev ${e[3]}${CAL.sel==i?' sl':''}" style="left:${(e[1]-12)/12*100}%;width:${e[2]/12*100}%" data-a="esel|${i}" role="button" tabindex="0">${E(e[4])}<br>${E(e[5].split(' · ')[0])}</div>`:'').join('')}</div></div>`).join('');
+const e=CE[CAL.sel],src={on:'Online booking',mg:'Manager booking (phone or visit)',blk:'Blocked',hold:'Tentative hold'}[e[3]],bk=e[3]=='on'||e[3]=='mg';let side=`<div class="hd2">${E(e[4])} · ${e[0]=='Hall'?'Hall':'Table '+e[0].slice(1)}</div><div class="t">${E(e[5])} · ${src}</div>`;
+if(bk)side+='<div class="t">Paid: booking ₹200, add-ons ₹1,100</div><div class="t"><b>Tasks</b><br>☐ Vanilla cake 500 g · serve 8:30 PM<br>☐ Petal writing: Happy Birthday</div><div class="t"><b>Pre-order</b> (sent on arrival)<br>2× Masala soda · 1× Hara bhara kebab</div>'+TT('Marked arrived. Pre-order sent to the kitchen as an urgent ticket (demo)','Mark arrived','b')+TT('Pre-order held until the booker arrives (demo)','Hold pre-order')+TT('Reschedule options open (demo)','Reschedule')+TT('Cancelled. Nothing is refunded to the customer (demo)','Cancel');
+else if(e[3]=='blk')side+='<div class="t">Online slots overlapping this block are hidden from customers.</div>'+TT('Block edited (demo)','Edit block')+TT('Block removed (demo)','Remove block');
+else side+='<div class="t">Keeps the time for 24 hours unless the amount received is recorded.</div>'+TT('Amount recorded. Booking confirmed (demo)','Record amount received','b')+TT('Hold released (demo)','Release hold');
+return `<div class="sp"><div class="pm"><div class="ch"><span class="c on">Day</span><span class="c">Week</span><span class="c">Month</span><b>‹ Tue 17 Nov 2026 ›</b><span class="c">All tables</span><span class="c">Online + manager</span><span class="c" data-t="Booking form opens (demo)" role="button" tabindex="0">+ Add booking</span><span class="c" data-t="Block form opens (demo)" role="button" tabindex="0">+ Block time</span></div><div class="chh">${['12 PM','1','2','3','4','5','6','7','8','9','10','11 PM'].map(h=>`<span>${h}</span>`).join('')}</div>${rows}<div class="lg"><i class="ev on"></i>Online <i class="ev mg"></i>Manager (phone or visit) <i class="ev blk"></i>Blocked or private event <i class="ev hold"></i>Tentative hold</div><div class="ch">${GO('r-tables','Back to table management')}</div></div><div class="ps">${side}</div></div>`}
+let MN={secs:['Starters','Appetizers','Main course','South Indian','Drinks'],sec:0,sel:null,edit:false,it:[['Batata Vada',75,'v',0,'Crisp potato fritters with green chutney. Served in a steel katori.'],['Aloo Tikki',80,'v',0,'Spiced potato patties with a tamarind drizzle.'],['Chicken Tikka',260,'n',0,'Charred chicken with mint chutney. Served on a slate.'],['Onion Pakoda',70,'v',1,'Onion fritters, fried to order.'],['Mirchi Bajji',80,'v',1,'Stuffed chilli fritters.'],['Indian Taco',120,'v',1,'Crisp shell with chaat filling.'],['Veg Biryani Chef Special',200,'v',2,'Layered basmati with vegetables, raita on the side.'],['Egg Cheese Burger',250,'n',2,'Toasted bun, egg, cheese and house sauce.'],['Chicken Burger',250,'n',2,'Crisp chicken fillet with slaw.'],['Masala Dosa',110,'v',3,'Crisp dosa with potato masala, sambar and chutneys.'],['Idli Sambar',70,'v',3,'Three idlis with sambar.'],['Filter Coffee',25,'v',4,'South Indian filter coffee in a steel tumbler.'],['Masala Soda',90,'v',4,'Spiced soda with lime.']]};
+const rd=()=>{const x=MN.it[MN.sel];x[0]=$('dn').value;x[1]=+$('dp').value||0;x[4]=$('dd').value};
+function vMenu(){const chips=MN.secs.map((s,i)=>A2('msec|'+i,s,i==MN.sec)).join('')+A2('medit|',MN.edit?'Done editing':'Edit sections',MN.edit)+(MN.edit?A2('madd|','+ Add section'):'');
+const cards=MN.it.map((x,i)=>[x,i]).filter(a=>a[0][3]==MN.sec).map(a=>`<div class="mc${MN.sel==a[1]?' sl':''}" data-a="msel|${a[1]}" role="button" tabindex="0"><div class="p"></div><div class="mn">${E(a[0][0])}</div><div class="mp"><i class="vd ${a[0][2]=='v'?'gv':'nv'}"></i>Rs ${a[0][1]}</div></div>`).join('')+`<div class="mc add" data-a="mnew|" role="button" tabindex="0">+ Add dish</div>`;
+let side='<div class="t">Click a dish to edit its name, photo, veg tag and description. Menu changes reach customers when you save.</div>';
+if(MN.edit)side=`<div class="hd2">Section</div><input class="in" id="sn" value="${E(MN.secs[MN.sec])}" aria-label="Section name">`+BT('msn|','Save name')+BT('mmv|','Move earlier','o')+BT('mdel|','Delete section','o');
+else if(MN.sel!=null){const x=MN.it[MN.sel];side=`<div class="hd2">Dish</div><input class="in" id="dn" value="${E(x[0])}" aria-label="Dish name"><input class="in" id="dp" value="${x[1]}" aria-label="Price"><div class="ch">${A2('mveg|v','Veg',x[2]=='v')}${A2('mveg|n','Non-veg',x[2]=='n')}</div><textarea class="in" id="dd" rows="3" aria-label="Description">${E(x[4])}</textarea><div class="p"></div><div class="t">Actual photo of the dish. Customers see it before ordering, with the plating and cutlery as served.</div>`+TT('Photo picker opens (demo)','Change photo')+BT('msv|','Save dish')+BT('mrm|','Delete dish','o')}
+return `<div class="sp"><div class="pm"><div class="ch">${chips}</div><div class="mg">${cards}</div></div><div class="ps">${side}</div></div>`}
+const HF=['Date','Week','Month','Quarterly','Half-yearly','Yearly','Between two dates'],HD={Date:1,Week:7,Month:30,Quarterly:90,'Half-yearly':182,Yearly:365,'Between two dates':12};
+let HM={f:'Month',ok:false};
+function vHome(){const k=HD[HM.f],n=x=>'Rs '+fmt(x*k);
+const cd=(a,b,c)=>`<div class="kc"><span class="t">${a}</span><b>${b}</b>${c?`<span class="t">${c}</span>`:''}</div>`;
+const cards=cd('Total sales',n(18400))+cd('Total expenses',n(6250),'from Inventory and expenses')+cd('Online sales',n(5100))+cd('Offline sales',n(13300))+cd('Dine-in',n(9800))+cd('Quick bills',n(3200))+cd('Online orders',fmt(11*k))+cd('Bookings: online / by manager',fmt(4*k)+' / '+fmt(3*k))+cd('Salary paid to staff',n(4800));
+const pay=[['Cash',52],['Card',14],['UPI',28],['Net banking',4],['Others',2]].map(p=>`<div class="r"><span>${p[0]}</span><span class="pb"><i style="width:${p[1]}%"></i></span><b>${n(184*p[1])}</b></div>`).join('');
+const staff=US.staff.filter(s=>!s.l).map(s=>`<div class="r"><span>${E(s.n)}</span><span class="t">${s.r}</span></div>`).join('');
+return (BR?`<div class="bn">Branch: ${E(BR)} · ${TB2('brback|','Back to all branches',0).replace('<span','<span class="lk"')}</div>`:'<div class="t">Spice Route · Owner only. Managers and cashiers never see this screen.</div>')+`<div class="ch">${HF.map(x=>A2('hf|'+x,x,HM.f==x)).join('')}</div>`+(HM.f=='Between two dates'?'<div class="ch"><input class="in" type="date" aria-label="From date" style="width:auto"><input class="in" type="date" aria-label="To date" style="width:auto"></div>':'')+`<div class="ch">${BT('hfetch|','Fetch').replace('class="b"','class="b" style="padding:6px 16px"')}${HM.ok?TT('Downloaded the '+HM.f+' data as CSV (demo)','Download','o'):'<div class="o dis">Download (apply a filter first)</div>'}${GO('r-charges','Bill charges and settings')}</div><div class="kg">${cards}</div><div class="r2"><div><b>Sales by payment mode</b>${pay}</div><div><b>Top-selling dishes</b><div class="pie"></div><div class="t">Biryani 40% · Vada 30% · Burger 20% · Coffee 10%</div></div></div><b>Sales over the period</b><div class="bars">${[55,48,72,66,80,90].map(x=>`<div style="height:${x}%"></div>`).join('')}</div><b>Payment history</b><div class="r"><span>#B-2291 · Table 6</span><span>₹1,240 · UPI</span></div><div class="r"><span>#B-2290 · Table 2</span><span>₹860 · Cash</span></div><div class="r"><b>Staff, captains and managers</b>${GO('r-users','Check staff').replace('class="o"','class="o" style="padding:4px 10px"')}</div>${staff}`}
+const FR={tab:'Our outlet branches',open:true,ap:['New','New'],BRS:[['Bandra (main)','Mumbai · 4.6'],['Andheri','Mumbai · 4.3'],['Powai','Mumbai · 4.5']]};
+function vFr(){const tabs=['Franchises','Our outlet branches','Removed franchises','Applicants'].map(x=>TB2('ftab|'+x,x,FR.tab==x)).join('');let b='';
+if(FR.tab=='Our outlet branches')b='<div class="t">Select a branch to open its Home dashboard.</div>'+FR.BRS.map(x=>`<div class="r" data-a="fbr|${x[0]}" role="button" tabindex="0"><span><b>${x[0]}</b><br><span class="t">${x[1]}</span></span><b>Open dashboard ›</b></div>`).join('')+TT('Branch added with its own manager and subscription (demo)','+ Add branch','b');
+else if(FR.tab=='Franchises')b='<div class="r"><span><b>Anil K. · Pune</b><br><span class="t">Issued 2 Feb 2026 · agreement 5 years</span></span><span class="t">Documents ›</span></div><div class="r"><span><b>Sunita R. · Delhi</b><br><span class="t">Issued 9 Jun 2026 · agreement 3 years</span></span><span class="t">Documents ›</span></div>'+TT('New franchise form opens (demo)','+ Add new franchise','b');
+else if(FR.tab=='Removed franchises')b='<div class="r"><span><b>Rahul S. · Nagpur</b><br><span class="t">Franchise revoked · reason: agreement ended</span></span></div>';
+else b=FR.ap.map((s,i)=>`<div class="r" data-a="fap|${i}" role="button" tabindex="0"><span><b>${['Kiran R. · Pune','Sunil M. · Delhi'][i]}</b><br><span class="t">Tap the status to move it on</span></span><b>${s}</b></div>`).join('');
+return `<div class="t">Owner only. One login manages every branch and franchise.</div><div class="r"><span><b>Open for giving franchise</b><br><span class="t">Listed in the Plateful franchise directory</span></span>${A2('fopen|',FR.open?'ON':'OFF',FR.open)}</div><div class="tb">${tabs}</div>${b}`}
+const US={tab:'Staff',sel:2,role:'Captain',staff:[{n:'Vikram Mehta',r:'Owner',j:'1 Jan 2026',t:[]},{n:'Priya Nair',r:'Manager',j:'20 Jan 2026',t:[]},{n:'Aman Joshi',r:'Captain',j:'12 Jan 2026',t:['T1','T2','T3','T4','T5']},{n:'Rohit Verma',r:'Captain',j:'3 Mar 2026',t:['T6','T7','T8']},{n:'Suresh Rao',r:'Head chef',j:'2 Feb 2026',t:[]},{n:'Kiran D.',r:'Captain',j:'5 Feb 2026',l:'30 Sep 2026',t:[]}]};
+function vUsers(){const tabs=['Staff','Add staff','Counters and devices'].map(x=>TB2('utab|'+x,x,US.tab==x)).join('');let body='';
+if(US.tab=='Staff'){const rows=US.staff.map((s,i)=>`<div class="r${US.sel==i?' rs':''}" data-a="usel|${i}" role="button" tabindex="0"><span><b>${E(s.n)}</b><br><span class="t">${s.r} · joined ${s.j}</span></span><span class="t">${s.l?'Left '+s.l:'Active'}</span></div>`).join('');
+const s=US.staff[US.sel];let side='<div class="t">Select a person.</div>';
+if(s){side=`<div class="hd2">${E(s.n)}</div><div class="t">${s.r} · ${s.l?'Last working day '+s.l:'Active'}<br>Documents: ID proof, address proof (on file)<br>Monthly salary and payments are logged here and feed Home.</div>`;
+if(s.r=='Captain'&&!s.l)side+=`<div class="t"><b>Assigned tables</b> (tap to change)</div><div class="ch">${['T1','T2','T3','T4','T5','T6','T7','T8'].map(t=>A2('uasg|'+t,t,s.t.includes(t))).join('')}</div>`+BT('usave|','Save assignment');if(s.r=='Head chef'&&!s.l)side+=`<div class="t"><b>Inventory permission</b> (kitchen app)</div><div class="ch">${A2('uperm|',CH.grant?'Granted':'Revoked',CH.grant)}</div><div class="t">Needs the head chef’s PIN on the kitchen tablet. Chefs can only reduce stock.</div>`;
+if(!s.l&&s.r!='Owner')side+=BT('uleave|','Mark last working day','o')+TT('Password reset link sent (demo)','Reset password')}
+body=`<div class="sp"><div class="pm">${rows}</div><div class="ps">${side}</div></div>`}
+else if(US.tab=='Add staff')body=`<div class="t">The Owner assigns one manager first. The manager then signs in and manages the rest.</div><div class="fg">${['Name','Address','Age','Gender','Govt ID proof (upload)','Past experience (optional)','Date of joining','Essential documents (upload)'].map(x=>`<input class="in" placeholder="${x}" aria-label="${x}">`).join('')}</div><div class="ch">${['Captain','Cashier','Head chef','Manager'].map(x=>A2('urole|'+x,x,US.role==x)).join('')}</div>`+BT('uadd|','Create account');
+else body='<div class="r"><span>Counter 1</span><b>T1–T5 · Aman Joshi</b></div><div class="r"><span>Counter 2</span><b>T6–T8 · Rohit Verma</b></div><div class="r"><span>Kitchen tablet 1</span><b>Online</b></div>'+TT('Pairing code 4821 shown (demo)','Pair kitchen tablet');
+return `<div class="tb">${tabs}</div>${body}`}
+const W={tables:vTables,calendar:vCal,menu:vMenu,home:vHome,franchise:vFr,users:vUsers};
+let IVP=false,pt2;
+const SECS0=['Grocery','Dairy products','Fruits','Kitchen essentials','Cutlery','Vegetables','Packed items','Raw spices','Decoration','Wastage','Others'];
+const PT=[{n:'Sharma Dairy',a:'Shop 4, Market Road, Andheri',m:'98XXX 11111',e:'sharma@example.com'},{n:'Fresh Mart',a:'Shop 12, Crawford Market, Mumbai',m:'98XXX 22222',e:''},{n:'Annapurna Traders',a:'Unit 7, APMC Market, Vashi',m:'98XXX 33333',e:'orders@example.com'}];
+const IV={view:'avail',sec:'All',sel:null,mode:'none',pt:'Sharma Dairy',secs:[...SECS0],items:[
+{n:'Milk',s:'Dairy products',q:9,u:'ltr',c:7,l:'15 Nov 2026',m:1.5,mx:25,up:30,e:'19 Nov 2026',p:'Sharma Dairy'},
+{n:'Paneer',s:'Dairy products',q:20,u:'kg',c:7,l:'—',m:1.5,mx:20,up:30,e:'24 Nov 2026',p:'Sharma Dairy'},
+{n:'Mango',s:'Fruits',q:13,u:'kg',c:10,l:'—',m:1.5,mx:25,up:30,e:'',p:'Fresh Mart'},
+{n:'Maida',s:'Grocery',q:60,u:'kg',c:50,l:'—',m:1.5,mx:100,up:120,e:'',p:'Annapurna Traders'},
+{n:'Wheat flour',s:'Grocery',q:60,u:'kg',c:50,l:'—',m:1.5,mx:80,up:120,e:'',p:'Annapurna Traders'},
+{n:'Basmati rice',s:'Grocery',q:80,u:'kg',c:30,l:'—',m:1.5,mx:100,up:120,e:'',p:'Annapurna Traders'},
+{n:'Onion',s:'Vegetables',q:40,u:'kg',c:15,l:'—',m:1.5,mx:60,up:60,e:'27 Nov 2026',p:'Fresh Mart'},
+{n:'Steel katori',s:'Cutlery',q:120,u:'pcs',c:40,l:'—',m:1.5,mx:200,up:200,e:'',p:''},
+{n:'Cake box',s:'Packed items',q:200,u:'pcs',c:50,l:'—',m:1.5,mx:300,up:300,e:'',p:''}]};
+const lowQ=i=>i.q<=i.c*i.m,low=()=>IV.items.filter(lowQ),sg=i=>Math.max(0,Math.min(i.up-i.q,i.mx)),soon=i=>i.e&&(new Date(i.e)-new Date('17 Nov 2026'))/864e5<=2;
+function popup(m,g){const p=$('pop');p.innerHTML=`<span>${E(m)}</span> <b data-a="${g}" role="button" tabindex="0">View list</b> <b data-x role="button" tabindex="0" aria-label="Dismiss">✕</b>`;p.className='show';clearTimeout(pt2);pt2=setTimeout(()=>p.className='',15000)}
+function ivTrig(id){if(id[0]=='r'&&!NOSB.includes(id)&&!IVP){IVP=true;setTimeout(()=>popup(low().length+' items are running low on stock','ivlow|'),1200)}}
+function msg(p){const l=low().filter(i=>i.p==p&&(IV.sec=='All'||i.s==IV.sec));return 'Order list · Spice Route\nTo: '+p+'\n'+(l.map(i=>'- '+i.n+': '+sg(i)+' '+i.u).join('\n')||'No low-stock items for this partner')}
+function vInv(){const fl=IV.items.filter(i=>IV.sec=='All'||i.s==IV.sec),L=low().length,lo=IV.view=='low';
+const top=`<div class="ch">${A2('ivv|avail','Currently available inventory',IV.view=='avail')}${A2('ivv|low','Nearly closing stock ('+L+')',lo)}${A2('ivv|exp','Expenses',IV.view=='exp')}</div>`;
+if(IV.view=='exp')return top+'<div class="r"><span>Paneer · 18 kg</span><b>₹4,320</b></div><div class="r"><span>Gas refill</span><b>₹1,100</b></div>'+TT('Expense form opens (demo)','Add expense','b')+'<div class="t">Expense totals feed Home.</div>';
+const bar=`<div class="ch">${A2('ivsa|','+ Add section')}${A2('ivse|','Edit section')}${A2('ivsd|','Delete section')}${A2('ivai|','+ Add item')}${A2('ivrc|','Receive stock')}${A2('ivct|','Stock count')}<span class="c" data-go="r-partners" role="button" tabindex="0">Add inventory partners</span>${A2('ivdemo|','Demo: show alert')}</div>`;
+const rows=(lo?fl.filter(lowQ):fl).map(i=>{const k=IV.items.indexOf(i),os=i.q<=i.c;return `<div class="r gt${IV.sel==k?' rs':''}" data-a="ivi|${k}" role="button" tabindex="0"><b>${E(i.n)}</b><span>${E(i.s)}</span><span>${i.q} ${i.u}</span><span>${i.c} ${i.u}</span><span>${lo?(os?'Out of stock point':'Running low on stock')+' · order '+sg(i)+' '+i.u:i.l+(lowQ(i)?' · Running low':'')+(soon(i)?' · Expiring soon':'')}</span></div>`}).join('')||'<div class="t">Nothing is running low in this section.</div>';
+let sd='<div class="t">Select an item to edit it. Each item has its own closing stock point, warning margin, maximum order quantity and, for dairy and vegetables, expiry.</div>';
+const it=IV.items[IV.sel];
+if(IV.mode=='edit'&&it)sd=`<div class="hd2">${E(it.n)}</div><input class="in" id="ie_n" value="${E(it.n)}" aria-label="Name"><div class="t">Closing stock point (${it.u})</div><input class="in" id="ie_c" value="${it.c}"><div class="t">Warning margin (× closing point)</div><input class="in" id="ie_m" value="${it.m}"><div class="t">Maximum order quantity</div><input class="in" id="ie_mx" value="${it.mx}"><div class="t">Order up to</div><input class="in" id="ie_up" value="${it.up}">${it.e?`<div class="t">Expiry (current batch)</div><input class="in" id="ie_e" value="${E(it.e)}">`:''}<div class="t">Partner: ${E(it.p||'none')}</div>`+BT('ivsv|','Save item')+BT('ivor|','Mark as ordered','o')+BT('ivdel|','Delete item','o');
+else if(IV.mode=='recv'&&it)sd=`<div class="hd2">Receive stock · ${E(it.n)}</div><div class="t">Now ${it.q} ${it.u}</div><input class="in" id="rc_q" placeholder="Quantity received (${it.u})"><input class="in" id="rc_c" placeholder="Cost (₹)">${it.e?'<input class="in" id="rc_e" placeholder="Expiry date (required)">':''}`+BT('ivrs|','Add to stock');
+else if(IV.mode=='count'&&it)sd=`<div class="hd2">Stock count · ${E(it.n)}</div><div class="t">System quantity: ${it.q} ${it.u}</div><input class="in" id="ct_v" placeholder="Counted on the shelf (${it.u})">`+BT('ivcs|','Save count');
+else if(IV.mode=='secedit')sd=`<div class="hd2">Section</div><input class="in" id="se_n" value="${E(IV.sec)}" aria-label="Section name">`+BT('ivsn2|','Save name')+'<div class="t">Deleting a section needs its items moved first.</div>';
+else if(IV.mode=='print')sd='<div class="hd2">Print list</div><div class="t" style="white-space:pre-line;border:1px dashed var(--mu);padding:8px;border-radius:8px">Low stock · '+E(IV.sec)+'\n'+(fl.filter(lowQ).map(i=>i.n+' ('+i.s+'): '+i.q+' '+i.u+', order '+sg(i)).join('\n')||'Nothing running low')+'</div>'+BT('ivpp|','Print');
+else if(IV.mode=='send')sd=`<div class="hd2">Send list</div><div class="ch">${PT.map(p=>A2('ivpt|'+p.n,p.n,IV.pt==p.n)).join('')}</div><div class="t" style="white-space:pre-line;border:1px dashed var(--mu);padding:8px;border-radius:8px">${E(msg(IV.pt))}</div>`+BT('ivch|SMS','Send by SMS','o')+BT('ivch|WhatsApp','Send by WhatsApp')+BT('ivch|Email','Send by email','o');
+return top+bar+`<div class="ch">${['All',...IV.secs].map(s=>A2('ivs|'+s,s,IV.sec==s)).join('')}</div><div class="sp"><div class="pm"><div class="r gt gh"><span>Item</span><span>Section</span><span>Current</span><span>Closing point</span><span>${lo?'Status · suggested order':'Last ordered'}</span></div>${rows}${lo?`<div class="ch">${BT('ivpr|','Print list').replace('class="b"','class="b" style="padding:6px 14px"')}${BT('ivsn|','Send list to partner','o').replace('class="o"','class="o" style="padding:6px 14px"')}</div>`:''}</div><div class="ps">${sd}</div></div>`}
+const PS={sel:null};
+function vPart(){const x=PS.sel!=null?PT[PS.sel]:{n:'',a:'',m:'',e:''},rows=PT.map((p,i)=>`<div class="r gt4${PS.sel==i?' rs':''}" data-a="pts|${i}" role="button" tabindex="0"><b>${E(p.n)}</b><span>${E(p.a)}</span><span>${E(p.m)}</span><span>${E(p.e||'—')}</span></div>`).join('');
+return `<div class="h">Inventory partners</div><div class="sp"><div class="pm"><div class="r gt4 gh"><span>Name</span><span>Shop address</span><span>Mobile number</span><span>Email (optional)</span></div>${rows}${BT('ptnew|','+ Add partner')}${GO('r-expenses','Back to inventory')}</div><div class="ps"><div class="hd2">${PS.sel!=null?'Edit partner':'Add partner'}</div><input class="in" id="pn" value="${E(x.n)}" placeholder="Name" aria-label="Name"><input class="in" id="pa" value="${E(x.a)}" placeholder="Shop address" aria-label="Shop address"><input class="in" id="pm" value="${E(x.m)}" placeholder="Mobile number" aria-label="Mobile number"><input class="in" id="pe" value="${E(x.e)}" placeholder="Email (optional)" aria-label="Email">${BT('ptsv|','Save partner')}${PS.sel!=null?BT('ptdel|','Delete partner','o'):''}</div></div>`}
+const CC={open:false,r:'Bring the bill'},CALLS=[];
+function vCqr(){const c=CALLS[0],opn=c&&c.s!='done';let h='<div class="t">Table 5 · you are admin</div><div class="p"></div><div class="r"><span>Volcano paneer tikka</span><b>₹320</b></div>'+TT('Added to the table order (demo)','Add to order','b');
+if(opn)h+=`<div class="bn">${c.s=='new'?'Captain Aman Joshi (assigned to Table 5) has been alerted. Reason: '+E(c.r):'Captain Aman Joshi is on the way.'}</div><div class="o dis">Call captain (request open)</div>`+(c.s=='new'?BT('ccotw|','Demo: captain taps On my way','o'):BT('ccdone|','Demo: captain marks done','o'));
+else if(CC.open)h+='<div class="hd2">What do you need?</div><div class="ch">'+['Tidy or clean the table','Add seats or rearrange','Bring the bill','Other help'].map(r=>A2('ccr|'+r,r,CC.r==r)).join('')+'</div>'+BT('ccsend|','Send request','b acc')+BT('ccx|','Cancel','o');
+else h+=(c?'<div class="t">Last request: done. You can call again after 60 seconds.</div>':'')+BT('cco|','Call captain','b acc');
+return h+GO('p-calls','See the captain’s phone')+GO('c-join','Simulate: a friend scans this table')+GO('c-home','Back to feed')}
+function vCalls(){const l=CALLS.map(c=>`<div class="r"><span><b>${c.t} · ${E(c.r)}</b><br><span class="t">${c.s=='new'?'New · tap On my way':c.s=='otw'?'You are on the way':'Done'}</span></span></div>${c.s=='new'?BT('ccotw|','On my way'):c.s=='otw'?BT('ccdone|','Done','o'):''}`).join('')||'<div class="t">No calls right now. Press Call captain in the customer’s table screen to see one arrive here.</div>';
+return `<div class="h">Calls from tables</div>${l}<div class="t">If nobody answers in 2 minutes the call goes to the other captains on the counter, then to the manager.</div>${NAVPH()}`}
+const NAVPH=()=>blk('n:Tables>p-tables,Bookings>p-bookings,Calls>p-calls','p-calls');
+const CH={ok:false,grant:true,sel:null,sec:'All',reason:'Used in cooking',q:0,log:[]},nbal=()=>{const i=IV.items[CH.sel];return i?Math.max(0,i.q-(CH.q||0))+' '+i.u:''};
+function vChef(){if(!CH.ok)return `<div class="h">Manage inventory</div><div class="t">Head chef only. Needs the manager’s permission and the head chef’s PIN.</div><div class="ch">${A2('chg|',CH.grant?'Manager permission: Granted':'Manager permission: Not granted',CH.grant)}</div><input class="in" id="cpin" type="password" placeholder="Head chef PIN (demo: 1234)" aria-label="PIN">`+BT('chun|','Unlock')+GO('k-board','Back to kitchen board');
+const it=IV.items[CH.sel],rows=IV.items.map((i,k)=>[i,k]).filter(a=>CH.sec=='All'||a[0].s==CH.sec).map(a=>`<div class="r${CH.sel==a[1]?' rs':''}" data-a="chi|${a[1]}" role="button" tabindex="0"><b>${E(a[0].n)}</b><span>${a[0].q} ${a[0].u}${lowQ(a[0])?' · Running low':''}</span></div>`).join('');
+let sd=CH.grant?'<div class="t">Select an item to record what was taken.</div>':'<div class="t">View only. Ask the manager for permission to update stock.</div>';
+if(CH.grant&&it)sd=`<div class="hd2">${E(it.n)} · ${it.q} ${it.u}</div><div class="t">Quantity taken (${it.u})</div><input class="in" id="cq" type="number" min="0" value="${CH.q||''}" aria-label="Quantity taken"><div class="ch">${['Used in cooking','Wasted'].map(r=>A2('chr|'+r,r,CH.reason==r)).join('')}</div><div class="t">New balance: <b id="nb">${nbal()}</b></div>`+BT('chsv|','Save')+'<div class="t">Chefs can only reduce stock. Adding stock and settings stay with the manager.</div>';
+return `<div class="h">Manage inventory</div><div class="sp"><div class="pm"><div class="ch">${['All','Dairy products','Vegetables','Fruits','Grocery'].map(s=>A2('chs|'+s,s,CH.sec==s)).join('')}</div>${rows}<div class="t">${CH.log.slice(0,3).map(E).join('<br>')}</div>${GO('k-board','Back to kitchen board')}</div><div class="ps">${sd}</div></div>`}
+Object.assign(W,{inventory:vInv,partners:vPart,cqr:vCqr,calls:vCalls,chef:vChef});
+function xact(k,v){const it=IV.items[IV.sel],n=id=>$(id)&&$(id).value;
+if(k=='ivv'){IV.view=v;IV.mode='none'}else if(k=='ivs'){IV.sec=v;IV.mode='none'}
+else if(k=='ivsa'){const s='New section '+(IV.secs.length+1);IV.secs.push(s);IV.sec=s;IV.mode='secedit'}
+else if(k=='ivse'){if(IV.sec=='All')toast('Pick a section first');else IV.mode='secedit'}
+else if(k=='ivsn2'){const o=IV.sec,w=n('se_n')||o;IV.items.forEach(i=>{if(i.s==o)i.s=w});IV.secs[IV.secs.indexOf(o)]=w;IV.sec=w;toast('Section renamed')}
+else if(k=='ivsd'){const c=IV.items.filter(i=>i.s==IV.sec).length;if(IV.sec=='All')toast('Pick a section first');else if(c)toast('Move its '+c+' items to another section first');else{IV.secs.splice(IV.secs.indexOf(IV.sec),1);IV.sec='All';toast('Section deleted')}}
+else if(k=='ivai'){IV.items.push({n:'New item',s:IV.sec=='All'?'Others':IV.sec,q:0,u:'kg',c:5,l:'—',m:1.5,mx:20,up:30,e:'',p:''});IV.sel=IV.items.length-1;IV.mode='edit'}
+else if(k=='ivi'){IV.sel=+v;if(IV.mode=='none'||IV.mode=='print'||IV.mode=='send'||IV.mode=='secedit')IV.mode='edit'}
+else if(k=='ivsv'&&it){it.n=n('ie_n')||it.n;it.c=+n('ie_c')||it.c;it.m=+n('ie_m')||it.m;it.mx=+n('ie_mx')||it.mx;it.up=+n('ie_up')||it.up;if($('ie_e'))it.e=n('ie_e');toast('Item saved')}
+else if(k=='ivor'&&it){it.l='17 Nov 2026';toast('Marked as ordered today')}
+else if(k=='ivdel'&&it){IV.items.splice(IV.sel,1);IV.sel=null;IV.mode='none'}
+else if(k=='ivrc'){if(IV.sel==null)IV.sel=IV.items.indexOf(low()[0]);IV.mode='recv'}
+else if(k=='ivrs'&&it){const q=+n('rc_q');if(!q)toast('Enter the quantity');else if(it.e&&!n('rc_e'))toast('Expiry date is required for this item');else{it.q+=q;if(n('rc_e'))it.e=n('rc_e');toast('Added '+q+' '+it.u+'. Cost recorded as an expense.');IV.mode='edit'}}
+else if(k=='ivct'){if(IV.sel==null)IV.sel=0;IV.mode='count'}
+else if(k=='ivcs'&&it){const c=+n('ct_v');if(n('ct_v')==='')toast('Enter the counted quantity');else{toast('Count saved. Difference '+(c-it.q)+' '+it.u+' logged as a stock count.');it.q=c;IV.mode='edit'}}
+else if(k=='ivpr')IV.mode='print';else if(k=='ivpp')toast('Sent to the printer (demo)');
+else if(k=='ivsn')IV.mode='send';else if(k=='ivpt')IV.pt=v;else if(k=='ivch')toast(v+' message for '+IV.pt+' is ready (demo)');
+else if(k=='ivdemo')popup(low().length+' items are running low on stock','ivlow|');
+else if(k=='ivlow'){IV.view='low';IV.sec='All';IV.mode='none';$('pop').className='';go('r-expenses');return 'nav'}
+else if(k=='pts')PS.sel=+v;else if(k=='ptnew')PS.sel=null;
+else if(k=='ptsv'){const p={n:n('pn')||'New partner',a:n('pa'),m:n('pm'),e:n('pe')};if(PS.sel==null){PT.push(p);PS.sel=PT.length-1}else PT[PS.sel]=p;toast('Partner saved')}
+else if(k=='ptdel'){PT.splice(PS.sel,1);PS.sel=null;toast('Partner deleted')}
+else if(k=='cco')CC.open=true;else if(k=='ccx')CC.open=false;else if(k=='ccr')CC.r=v;
+else if(k=='ccsend'){CALLS.unshift({t:'Table 5',r:CC.r,s:'new'});CC.open=false;toast('Captain Aman Joshi has been alerted')}
+else if(k=='ccotw'&&CALLS[0])CALLS[0].s='otw';else if(k=='ccdone'&&CALLS[0])CALLS[0].s='done';
+else if(k=='chg')CH.grant=!CH.grant;
+else if(k=='chun'){if(n('cpin')=='1234')CH.ok=true;else toast('Wrong PIN (demo: 1234)')}
+else if(k=='chs'){CH.sec=v}else if(k=='chi'){CH.sel=+v;CH.q=0}else if(k=='chr')CH.reason=v;
+else if(k=='chsv'){const i=IV.items[CH.sel],q=CH.q;if(!q||q<=0)toast('Enter the quantity taken');else if(q>i.q)toast('That is more than is in stock');else{const was=lowQ(i);i.q-=q;CH.log.unshift(q+' '+i.u+' '+i.n+' · '+CH.reason);toast('Saved. The manager’s inventory now shows '+i.q+' '+i.u+'.');CH.q=0;if(!was&&lowQ(i))popup(i.n+' is running low on stock','ivlow|')}}}
+
+function act(a){const [k,v]=a.split('|');
+if(cur=='r-menu'&&MN.sel!=null&&$('dn'))rd();if(/^(iv|pt|cc|ch)/.test(k)){const r=xact(k,v);if(r!='nav')show(cur);return}
+if(k=='tsel')TB.sel=v;else if(k=='tsec')TB.sec=v;else if(k=='ttab')TB.tab=v;
+else if(k=='esel')CAL.sel=+v;
+else if(k=='msec'){MN.sec=+v;MN.sel=null}else if(k=='medit')MN.edit=!MN.edit;
+else if(k=='madd'){MN.secs.push('New section '+(MN.secs.length+1));MN.sec=MN.secs.length-1}
+else if(k=='msn'){MN.secs[MN.sec]=$('sn').value||MN.secs[MN.sec];toast('Section name saved (demo)')}
+else if(k=='mmv'){const s=MN.sec;if(s>0){[MN.secs[s-1],MN.secs[s]]=[MN.secs[s],MN.secs[s-1]];MN.it.forEach(x=>{if(x[3]==s)x[3]=s-1;else if(x[3]==s-1)x[3]=s});MN.sec=s-1}}
+else if(k=='mdel'){const s=MN.sec;if(MN.secs.length>1){MN.secs.splice(s,1);MN.it=MN.it.filter(x=>x[3]!=s);MN.it.forEach(x=>{if(x[3]>s)x[3]--});MN.sec=0;toast('Section deleted (demo)')}}
+else if(k=='msel')MN.sel=+v;
+else if(k=='mnew'){MN.it.push(['New dish',0,'v',MN.sec,'Add a description']);MN.sel=MN.it.length-1}
+else if(k=='mveg')MN.it[MN.sel][2]=v;else if(k=='msv')toast('Dish saved (demo)');
+else if(k=='mrm'){MN.it.splice(MN.sel,1);MN.sel=null}
+else if(k=='hf'){HM.f=v;HM.ok=false}else if(k=='hfetch'){HM.ok=true;toast('Showing '+HM.f+' (demo data)')}
+else if(k=='ftab')FR.tab=v;else if(k=='fopen')FR.open=!FR.open;
+else if(k=='fap'){const o=['New','Contacted','Shortlisted','Approved','Rejected'];FR.ap[+v]=o[(o.indexOf(FR.ap[+v])+1)%5]}
+else if(k=='fbr'){BR=v;go('r-home');return}else if(k=='brback'){BR=null;go('r-franchise');return}
+else if(k=='utab')US.tab=v;else if(k=='usel')US.sel=+v;
+else if(k=='uasg'){const s=US.staff[US.sel],i=s.t.indexOf(v);i<0?s.t.push(v):s.t.splice(i,1)}
+else if(k=='usave'){const s=US.staff[US.sel];toast(s.n.split(' ')[0]+'’s app now shows: '+(s.t.join(', ')||'no tables'))}
+else if(k=='uleave'){const s=US.staff[US.sel];s.l='17 Nov 2026';s.t=[];toast('Last working day recorded. Account disabled from that date.')}
+else if(k=='uperm'){CH.grant=!CH.grant;toast('Head chef inventory permission '+(CH.grant?'granted':'revoked'))}else if(k=='urole')US.role=v;
+else if(k=='uadd'){const nm=document.querySelector('.fg input').value||'New staff member';US.staff.push({n:nm,r:US.role,j:'17 Nov 2026',t:[]});US.tab='Staff';US.sel=US.staff.length-1;toast('Account created. Login details sent (demo)')}
+show(cur)}
+
+const M=Object.fromEntries(S.map(s=>[s[0],s]));
+const E=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sp=v=>{const m=v.match(/^(.*)>([a-z]-[a-z0-9]+)$/);return m?[m[1],m[2]]:[v,''];};
+const A=g=>g?` data-go="${g}" role="button" tabindex="0"`:'';
+const qr=n=>{let s=n*7919+13,h='';for(let i=0;i<81;i++){s=(s*1103515245+12345)&0x7fffffff;const r=Math.floor(i/9),c=i%9,f=(r<3&&c<3)||(r<3&&c>5)||(r>5&&c<3);h+=`<i${f||s%3?' class="k"':''}></i>`}return h};
+let T={n:12,sel:1,occ:[3,4,7],res:[5]};
+function mt(){const d=document.getElementById('mt');if(!d)return;
+let h=`<div class="r"><span>Number of tables</span><span class="st"><button data-m="-" aria-label="Remove a table">−</button><b>${T.n}</b><button data-m="+" aria-label="Add a table">+</button></span></div><div class="qrp"><div class="qr">${qr(T.sel)}</div><div><b>Table ${T.sel}</b><br><span class="t">Spice Route · scan to order</span></div></div>`;
+for(let i=1;i<=T.n;i++){const s=T.occ.includes(i)?'Occupied':T.res.includes(i)?'Reserved':'Free';h+=`<div class="r"><span>T${i} · 4 seats · ${s}</span><span><button class="mb" data-q="${i}" data-a="Downloaded">Download QR</button> <button class="mb" data-q="${i}" data-a="Sent to the printer">Print QR</button></span></div>`}
+d.innerHTML=h+'<div class="o" data-t="All QR codes downloaded as one PDF (demo)" role="button" tabindex="0">Download all QR codes (PDF)</div>'}
+function blk(l,cur){const i=l.indexOf(':'),k=i<0?l:l.slice(0,i),v=i<0?'':l.slice(i+1);
+if(k=='p')return '<div class="p"></div>';
+if(k=='M')return '<div id="mt" style="display:flex;flex-direction:column;gap:6px"></div>';
+if(k=='c'||k=='T'||k=='n'){const it=v.split(',').map(sp);return `<div class="${k=='n'?'n':k=='T'?'tb':'ch'}">`+it.map((x,j)=>`<span class="${k=='c'?'c':''}${(k=='n'?x[1]==cur:j==0)?' on':''}"${A(x[1])}>${E(x[0])}</span>`).join('')+'</div>'}
+if(k=='S'){const [a,g]=sp(v);return '<div class="tg">'+a.split(',').map(x=>`<div class="z${x}"${A(g)} aria-label="Table"></div>`).join('')+'</div>'}
+if(k=='B')return '<div class="bars">'+v.split(',').map(x=>`<div style="height:${x}%"></div>`).join('')+'</div>';
+if(k=='N'){const [a,b]=v.split(',');return `<div class="r"><span>${E(a)}</span><span class="st"><button data-s="-" aria-label="Fewer ${E(a)}">−</button><b>${b}</b><button data-s="+" aria-label="More ${E(a)}">+</button></span></div>`}
+if(k=='R'){const [a,b]=v.split('|');return `<div class="r"><span><b>${E(a)}</b><br><span class="t">${E(b)}</span></span><button class="mb" data-d>Ready</button></div>`}
+const [t,g]=sp(v);
+if(k=='r'){const [a,b]=t.split('|');return `<div class="r"${A(g)}><span>${E(a)}</span><b>${E(b||'')}</b></div>`}
+if(k=='b'||k=='o'){const [a,b]=t.split('|');return `<div class="${k}"${A(g)}${g?'':` data-t="${E(b||'Demo: no next screen')}" role="button" tabindex="0"`}>${E(a)}</div>`}
+return `<div class="${k}">${E(t)}</div>`}
+const $=id=>document.getElementById(id);
+function show(id){if(!M[id])id='c-login';const ap=id[0],sc=M[id];
+$('apps').innerHTML=APPS.map(a=>`<button class="${a[0]==ap?'on':''}" data-go="${a[0]=='c'?'c-login':a[0]=='r'?'r-signup':a[0]=='p'?'p-login':a[0]=='k'?'k-board':'w-dir'}">${a[1]}</button>`).join('');
+$('list').innerHTML=S.filter(s=>s[0][0]==ap).map(s=>`<button class="${s[0]==id?'on':''}" data-go="${s[0]}">${E(s[1])}</button>`).join('');
+cur=id;ivTrig(id);const body=sc[2].startsWith('W:')?W[sc[2].slice(2)]():sc[2].trim().split('\n').map(l=>blk(l,id)).join('');
+const side=(ap=='r'&&!NOSB.includes(id))?'<div class="sb">'+SB.map(x=>`<span class="${x[1]==(AM[id]||id)?'on':''}"${A(x[1])}>${x[0]}</span>`).join('')+'</div>':'';
+$('stage').innerHTML=`<div class="dev ${ap=='c'||ap=='p'?'phone':'wide'}">${side}<div class="m">${body}</div></div>`;
+$('cap').textContent=APPS.find(a=>a[0]==ap)[1]+' · '+sc[1];
+if(id=='r-manage')mt()}
+let tm;const toast=m=>{const t=$('toast');t.textContent=m;t.className='show';clearTimeout(tm);tm=setTimeout(()=>t.className='',2400)};
+const go=id=>{if(location.hash=='#'+id)show(id);else location.hash=id};
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x],[data-a],[data-m],[data-q],[data-s],[data-d],[data-go],[data-t]');if(!x)return;if(x.hasAttribute('data-x')){$('pop').className='';return}if(x.dataset.a){act(x.dataset.a);return}
+if(x.dataset.m){if(x.dataset.m=='+'){T.n=Math.min(20,T.n+1);toast(`Table ${T.n} added with a new QR code`)}else if(T.occ.includes(T.n)||T.res.includes(T.n)){toast(`Table ${T.n} has an open order or booking. Mark it inactive after its last booking instead.`);return}else{toast(`Table ${T.n} removed`);T.n=Math.max(1,T.n-1);if(T.sel>T.n)T.sel=T.n}mt()}
+else if(x.dataset.q){T.sel=+x.dataset.q;mt();toast(`${x.dataset.a}: QR for Table ${x.dataset.q} (demo)`)}
+else if(x.dataset.s){const b=x.parentNode.querySelector('b');b.textContent=Math.max(0,+b.textContent+(x.dataset.s=='+'?1:-1))}
+else if(x.hasAttribute('data-d')){x.closest('.r').classList.toggle('dn')}
+else if(x.dataset.go)go(x.dataset.go);
+else if(x.dataset.t)toast(x.dataset.t)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.getAttribute('role')=='button'){e.preventDefault();e.target.click()}});
+document.addEventListener('input',e=>{if(e.target.id=='cq'){CH.q=+e.target.value;const x=$('nb');if(x)x.textContent=nbal()}});
+$('hl').addEventListener('change',e=>document.body.classList.toggle('hl',e.target.checked));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script></body></html>

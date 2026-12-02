@@ -1,26 +1,27 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useRealtimeSSE } from '@/hooks/useRealtimeSSE';
 import { validateTableTransition } from './tableStateMachine';
-import { 
-  Restaurant, 
-  MenuItem, 
-  Table, 
-  Order, 
-  Bill, 
-  Expense, 
-  ForecastItem, 
-  Booking, 
-  Review, 
-  Story, 
-  Post, 
-  Message, 
-  Counter, 
-  Visit, 
+import {
+  Restaurant,
+  MenuItem,
+  Table,
+  Order,
+  Bill,
+  Expense,
+  ForecastItem,
+  Booking,
+  Review,
+  Story,
+  Post,
+  Message,
+  Counter,
+  Visit,
   Notification,
   TableStatus,
+  ActiveSession,
   User
 } from './types';
 
@@ -41,11 +42,10 @@ interface AppContextType {
   visits: Visit[];
   notifications: Notification[];
   users: User[];
-  
-  // State Mutators
+
   addOrder: (order: Order) => void;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
-  updateTableStatus: (tableId: string, status: TableStatus, activeSession?: any) => boolean;
+  updateTableStatus: (tableId: string, status: TableStatus, activeSession?: ActiveSession | null) => boolean;
   settleTableBill: (tableId: string, paymentMode: string, settledBy: string, slipPhoto?: string) => Promise<Bill | null>;
   addExpense: (expense: Expense) => void;
   markForecastPurchased: (forecastId: string) => void;
@@ -67,7 +67,6 @@ interface AppContextType {
   toggleTenantStatus: (restaurantId: string) => void;
   addTenantRestaurant: (restaurant: Restaurant) => void;
 
-  // New Mutators
   addNotification: (notification: Notification) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
@@ -79,7 +78,6 @@ interface AppContextType {
   resetAllData: () => Promise<void>;
   refreshData: () => Promise<void>;
 
-  // Global UI Modal States
   isCreatePostOpen: boolean;
   setCreatePostOpen: (open: boolean) => void;
   activeDetailedPostId: string | null;
@@ -88,6 +86,8 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const safeJson = (r: Response) => (r.ok ? r.json() : []);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -111,99 +111,126 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isCreatePostOpen, setCreatePostOpen] = useState(false);
   const [activeDetailedPostId, setActiveDetailedPostId] = useState<string | null>(null);
 
-  // Fetch initial data from backend API
-  const refreshData = async () => {
-    setIsLoading(true);
+  const { user } = useAuth();
+  const activeRestaurantId = user?.restaurantId || 'r1';
+
+  const loadScopedData = useCallback(async (currentUser: typeof user) => {
     try {
+      const publicPromises = Promise.all([
+        fetch('/api/restaurants').then(safeJson),
+        fetch('/api/menu-items').then(safeJson),
+        fetch('/api/tables').then(safeJson),
+        fetch('/api/reviews').then(safeJson),
+        fetch('/api/stories').then(safeJson),
+        fetch('/api/posts').then(safeJson),
+        fetch('/api/counters').then(safeJson)
+      ]);
+
       const [
         resRestaurants,
         resMenuItems,
         resTables,
-        resOrders,
-        resBills,
-        resExpenses,
-        resForecast,
-        resBookings,
         resReviews,
         resStories,
         resPosts,
-        resMessages,
-        resCounters,
-        resVisits,
-        resNotifications,
-        resUsers
-      ] = await Promise.all([
-        fetch('/api/restaurants').then(r => r.ok ? r.json() : []),
-        fetch('/api/menu-items').then(r => r.ok ? r.json() : []),
-        fetch('/api/tables').then(r => r.ok ? r.json() : []),
-        fetch('/api/orders').then(r => r.ok ? r.json() : []),
-        fetch('/api/bills').then(r => r.ok ? r.json() : []),
-        fetch('/api/expenses').then(r => r.ok ? r.json() : []),
-        fetch('/api/forecast').then(r => r.ok ? r.json() : []),
-        fetch('/api/bookings').then(r => r.ok ? r.json() : []),
-        fetch('/api/reviews').then(r => r.ok ? r.json() : []),
-        fetch('/api/stories').then(r => r.ok ? r.json() : []),
-        fetch('/api/posts').then(r => r.ok ? r.json() : []),
-        fetch('/api/messages').then(r => r.ok ? r.json() : []),
-        fetch('/api/counters').then(r => r.ok ? r.json() : []),
-        fetch('/api/visits').then(r => r.ok ? r.json() : []),
-        fetch('/api/notifications').then(r => r.ok ? r.json() : []),
-        fetch('/api/users').then(r => r.ok ? r.json() : [])
-      ]);
+        resCounters
+      ] = await publicPromises;
 
-      setRestaurants(resRestaurants);
-      setMenuItems(resMenuItems);
-      setTables(resTables);
-      setOrders(resOrders);
-      setBills(resBills);
-      setExpenses(resExpenses);
-      setForecast(resForecast);
-      setBookings(resBookings);
-      setReviews(resReviews);
-      setStories(resStories);
-      setPosts(resPosts);
-      setMessages(resMessages);
-      setCounters(resCounters);
-      setVisits(resVisits);
-      setNotifications(resNotifications);
-      setUsers(resUsers);
+      setRestaurants(Array.isArray(resRestaurants) ? resRestaurants : []);
+      setMenuItems(Array.isArray(resMenuItems) ? resMenuItems : []);
+      setTables(Array.isArray(resTables) ? resTables : []);
+      setReviews(Array.isArray(resReviews) ? resReviews : []);
+      setStories(Array.isArray(resStories) ? resStories : []);
+      setPosts(Array.isArray(resPosts) ? resPosts : []);
+      setCounters(Array.isArray(resCounters) ? resCounters : []);
+
+      if (currentUser) {
+        const isManagement = ['owner', 'manager', 'superadmin', 'head_chef'].includes(currentUser.role);
+        const isUserAdmin = ['owner', 'manager', 'superadmin'].includes(currentUser.role);
+
+        const [
+          resOrders,
+          resBills,
+          resBookings,
+          resMessages,
+          resVisits,
+          resNotifications,
+          resExpenses,
+          resForecast,
+          resUsers
+        ] = await Promise.all([
+          fetch('/api/orders').then(safeJson),
+          fetch('/api/bills').then(safeJson),
+          fetch('/api/bookings').then(safeJson),
+          fetch('/api/messages').then(safeJson),
+          fetch('/api/visits').then(safeJson),
+          fetch('/api/notifications').then(safeJson),
+          isManagement ? fetch('/api/expenses').then(safeJson) : Promise.resolve([]),
+          isManagement ? fetch('/api/forecast').then(safeJson) : Promise.resolve([]),
+          isUserAdmin ? fetch('/api/users').then(safeJson) : Promise.resolve([])
+        ]);
+
+        setOrders(Array.isArray(resOrders) ? resOrders : []);
+        setBills(Array.isArray(resBills) ? resBills : []);
+        setBookings(Array.isArray(resBookings) ? resBookings : []);
+        setMessages(Array.isArray(resMessages) ? resMessages : []);
+        setVisits(Array.isArray(resVisits) ? resVisits : []);
+        setNotifications(Array.isArray(resNotifications) ? resNotifications : []);
+        setExpenses(Array.isArray(resExpenses) ? resExpenses : []);
+        setForecast(Array.isArray(resForecast) ? resForecast : []);
+        setUsers(Array.isArray(resUsers) ? resUsers : []);
+      }
     } catch (error) {
       console.error('Error loading data from MongoDB API backend:', error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const { user } = useAuth();
-  const activeRestaurantId = user?.restaurantId || 'r1';
+  const refreshData = useCallback(async () => {
+    setIsLoading(true);
+    await loadScopedData(user);
+  }, [loadScopedData, user]);
 
-  // Real-time SSE integration
   useRealtimeSSE({
     restaurantId: activeRestaurantId,
-    enabled: !!user,
-    onNewOrder: (newOrderData: any) => {
+    enabled: Boolean(user),
+    onNewOrder: (data: Record<string, unknown>) => {
+      const newOrderData = data as unknown as Order;
       setOrders(prev => {
         if (prev.some(o => o.id === newOrderData.id)) return prev;
         return [newOrderData, ...prev];
       });
     },
-    onTableUpdate: (tableData: any) => {
-      setTables(prev => prev.map(t => t.id === tableData.id ? { ...t, ...tableData } : t));
+    onTableUpdate: (data: Record<string, unknown>) => {
+      const tableData = data as unknown as Partial<Table> & { id: string };
+      setTables(prev => prev.map(t => (t.id === tableData.id ? { ...t, ...tableData } : t)));
     },
-    onOrderStatus: (orderData: any) => {
-      setOrders(prev => prev.map(o => o.id === orderData.id ? { ...o, ...orderData } : o));
+    onOrderStatus: (data: Record<string, unknown>) => {
+      const orderData = data as unknown as Partial<Order> & { id: string };
+      setOrders(prev => prev.map(o => (o.id === orderData.id ? { ...o, ...orderData } : o)));
     },
-    onNotification: (notifData: any) => {
+    onNotification: (data: Record<string, unknown>) => {
+      const notifData = data as unknown as Notification;
       setNotifications(prev => [notifData, ...prev]);
     },
-    onBookingUpdate: (bookingData: any) => {
-      setBookings(prev => prev.map(b => b.id === bookingData.id ? { ...b, ...bookingData } : b));
+    onBookingUpdate: (data: Record<string, unknown>) => {
+      const bookingData = data as unknown as Partial<Booking> & { id: string };
+      setBookings(prev => prev.map(b => (b.id === bookingData.id ? { ...b, ...bookingData } : b)));
     }
   });
 
   useEffect(() => {
-    refreshData();
-  }, []);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        loadScopedData(user);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [loadScopedData, user]);
 
   const resetAllData = async () => {
     try {
@@ -224,7 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateOrderStatus = async (orderId: string, status: Order['status']) => {
-    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
+    setOrders(prev => prev.map(o => (o.id === orderId ? { ...o, status } : o)));
     await fetch(`/api/orders/${orderId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -232,7 +259,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const updateTableStatus = (tableId: string, status: TableStatus, activeSession?: any): boolean => {
+  const updateTableStatus = (tableId: string, status: TableStatus, activeSession?: ActiveSession | null): boolean => {
     let success = false;
     setTables(prev => {
       const targetTable = prev.find(t => t.id === tableId);
@@ -250,7 +277,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return {
             ...t,
             status,
-            activeSession: status === 'available' ? null : (activeSession !== undefined ? activeSession : t.activeSession)
+            activeSession: status === 'available' ? null : activeSession !== undefined ? activeSession : t.activeSession
           };
         }
         return t;
@@ -278,7 +305,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (res.ok) {
         const newBill = await res.json();
         setBills(prev => [newBill, ...prev]);
-        setTables(prev => prev.map(t => t.id === tableId ? { ...t, status: 'available', activeSession: null } : t));
+        setTables(prev => prev.map(t => (t.id === tableId ? { ...t, status: 'available', activeSession: null } : t)));
         return newBill;
       }
     } catch (e) {
@@ -297,10 +324,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const markForecastPurchased = async (forecastId: string) => {
-    setForecast(prev => prev.map(f => f.id === forecastId ? { ...f, isPurchased: true } : f));
+    setForecast(prev => prev.map(f => (f.id === forecastId ? { ...f, isPurchased: true } : f)));
     await fetch(`/api/forecast/${forecastId}/purchase`, { method: 'PATCH' });
-    // Refresh expenses
-    fetch('/api/expenses').then(r => r.json()).then(setExpenses);
+    fetch('/api/expenses').then(safeJson).then(data => {
+      if (Array.isArray(data)) setExpenses(data);
+    });
   };
 
   const addBookingRequest = async (booking: Booking) => {
@@ -313,7 +341,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateBookingStatus = async (bookingId: string, status: 'confirmed' | 'declined', tableNumber?: number) => {
-    setBookings(prev => prev.map(b => b.id === bookingId ? { ...b, status, tableNumber } : b));
+    setBookings(prev => prev.map(b => (b.id === bookingId ? { ...b, status, tableNumber } : b)));
     await fetch(`/api/bookings/${bookingId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -340,16 +368,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const likePost = async (postId: string) => {
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, likesCount: p.likesCount + 1 } : p));
+    setPosts(prev => prev.map(p => (p.id === postId ? { ...p, likesCount: p.likesCount + 1 } : p)));
     await fetch(`/api/posts/${postId}/like`, { method: 'PATCH' });
   };
 
   const commentOnPost = async (postId: string, commentText: string) => {
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p));
+    setPosts(prev => prev.map(p => (p.id === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p)));
     await fetch(`/api/posts/${postId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: commentText, userName: 'Riya Kapoor' })
+      body: JSON.stringify({ text: commentText, userName: user?.name || 'Guest' })
     });
   };
 
@@ -363,7 +391,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const toggleStoryPermanent = async (storyId: string) => {
-    setStories(prev => prev.map(s => s.id === storyId ? { ...s, isPermanent: !s.isPermanent } : s));
+    setStories(prev => prev.map(s => (s.id === storyId ? { ...s, isPermanent: !s.isPermanent } : s)));
     await fetch(`/api/stories/${storyId}`, { method: 'PATCH' });
   };
 
@@ -398,7 +426,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateMenuItem = async (itemId: string, updatedFields: Partial<MenuItem>) => {
-    setMenuItems(prev => prev.map(m => m.id === itemId ? { ...m, ...updatedFields } : m));
+    setMenuItems(prev => prev.map(m => (m.id === itemId ? { ...m, ...updatedFields } : m)));
     await fetch(`/api/menu-items/${itemId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -421,7 +449,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const updateTenantSubscription = async (restaurantId: string, plan: Restaurant['subscriptionPlan']) => {
-    setRestaurants(prev => prev.map(r => r.id === restaurantId ? { ...r, subscriptionPlan: plan } : r));
+    setRestaurants(prev => prev.map(r => (r.id === restaurantId ? { ...r, subscriptionPlan: plan } : r)));
     await fetch(`/api/restaurants/${restaurantId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -433,7 +461,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const target = restaurants.find(r => r.id === restaurantId);
     if (!target) return;
     const newStatus = target.subscriptionStatus === 'Active' ? 'Suspended' : 'Active';
-    setRestaurants(prev => prev.map(r => r.id === restaurantId ? { ...r, subscriptionStatus: newStatus } : r));
+    setRestaurants(prev => prev.map(r => (r.id === restaurantId ? { ...r, subscriptionStatus: newStatus } : r)));
     await fetch(`/api/restaurants/${restaurantId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -460,7 +488,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const markNotificationRead = async (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+    setNotifications(prev => prev.map(n => (n.id === id ? { ...n, isRead: true } : n)));
     await fetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
   };
 
@@ -468,12 +496,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  const toggleUserBan = (userId: string) => {
-    setUsers(prev => prev.map(u => u.id === userId ? { ...u, isBanned: !u.isBanned } : u));
+  const toggleUserBan = async (userId: string) => {
+    setUsers(prev => prev.map(u => (u.id === userId ? { ...u, isBanned: !u.isBanned } : u)));
+    await fetch(`/api/users/${userId}/ban`, { method: 'PATCH' });
   };
 
   const respondToReview = async (reviewId: string, responseText: string) => {
-    setReviews(prev => prev.map(r => r.id === reviewId ? { ...r, ownerResponse: responseText } : r));
+    setReviews(prev => prev.map(r => (r.id === reviewId ? { ...r, ownerResponse: responseText } : r)));
     await fetch(`/api/reviews/${reviewId}/respond`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -482,91 +511,102 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const followRestaurant = (userId: string, restaurantId: string) => {
-    setUsers(prev => prev.map(u => {
-      if (u.id === userId) {
-        const followed = u.followedRestaurants || [];
-        if (!followed.includes(restaurantId)) {
-          return { ...u, followedRestaurants: [...followed, restaurantId] };
+    setUsers(prev =>
+      prev.map(u => {
+        if (u.id === userId) {
+          const followed = u.followedRestaurants || [];
+          if (!followed.includes(restaurantId)) {
+            return { ...u, followedRestaurants: [...followed, restaurantId] };
+          }
         }
-      }
-      return u;
-    }));
+        return u;
+      })
+    );
   };
 
   const unfollowRestaurant = (userId: string, restaurantId: string) => {
-    setUsers(prev => prev.map(u => {
-      if (u.id === userId) {
-        const followed = u.followedRestaurants || [];
-        return { ...u, followedRestaurants: followed.filter(id => id !== restaurantId) };
-      }
-      return u;
-    }));
+    setUsers(prev =>
+      prev.map(u => {
+        if (u.id === userId) {
+          const followed = u.followedRestaurants || [];
+          return { ...u, followedRestaurants: followed.filter(id => id !== restaurantId) };
+        }
+        return u;
+      })
+    );
   };
 
-  const updateUserProfile = (userId: string, fields: Partial<User>) => {
-    setUsers(prev => prev.map(u => u.id === userId ? { ...u, ...fields } : u));
+  const updateUserProfile = async (userId: string, fields: Partial<User>) => {
+    setUsers(prev => prev.map(u => (u.id === userId ? { ...u, ...fields } : u)));
+    await fetch(`/api/users/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fields)
+    });
   };
 
   return (
-    <AppContext.Provider value={{
-      restaurants,
-      menuItems,
-      tables,
-      orders,
-      bills,
-      expenses,
-      forecast,
-      bookings,
-      reviews,
-      stories,
-      posts,
-      messages,
-      counters,
-      visits,
-      notifications,
-      users,
-      
-      addOrder,
-      updateOrderStatus,
-      updateTableStatus,
-      settleTableBill,
-      addExpense,
-      markForecastPurchased,
-      addBookingRequest,
-      updateBookingStatus,
-      addReview,
-      addPost,
-      likePost,
-      commentOnPost,
-      addStory,
-      toggleStoryPermanent,
-      sendMessage,
-      triggerVisitPayment,
-      addMenuItem,
-      updateMenuItem,
-      deleteMenuItem,
-      addTable,
-      updateTenantSubscription,
-      toggleTenantStatus,
-      addTenantRestaurant,
+    <AppContext.Provider
+      value={{
+        restaurants,
+        menuItems,
+        tables,
+        orders,
+        bills,
+        expenses,
+        forecast,
+        bookings,
+        reviews,
+        stories,
+        posts,
+        messages,
+        counters,
+        visits,
+        notifications,
+        users,
 
-      addNotification,
-      markNotificationRead,
-      markAllNotificationsRead,
-      toggleUserBan,
-      respondToReview,
-      followRestaurant,
-      unfollowRestaurant,
-      updateUserProfile,
-      resetAllData,
-      refreshData,
-      
-      isCreatePostOpen,
-      setCreatePostOpen,
-      activeDetailedPostId,
-      setActiveDetailedPostId,
-      isLoading
-    }}>
+        addOrder,
+        updateOrderStatus,
+        updateTableStatus,
+        settleTableBill,
+        addExpense,
+        markForecastPurchased,
+        addBookingRequest,
+        updateBookingStatus,
+        addReview,
+        addPost,
+        likePost,
+        commentOnPost,
+        addStory,
+        toggleStoryPermanent,
+        sendMessage,
+        triggerVisitPayment,
+        addMenuItem,
+        updateMenuItem,
+        deleteMenuItem,
+        addTable,
+        updateTenantSubscription,
+        toggleTenantStatus,
+        addTenantRestaurant,
+
+        addNotification,
+        markNotificationRead,
+        markAllNotificationsRead,
+        toggleUserBan,
+        respondToReview,
+        followRestaurant,
+        unfollowRestaurant,
+        updateUserProfile,
+        resetAllData,
+        refreshData,
+
+        isCreatePostOpen,
+        setCreatePostOpen,
+        activeDetailedPostId,
+        setActiveDetailedPostId,
+        isLoading
+      }}
+    >
       {children}
     </AppContext.Provider>
   );

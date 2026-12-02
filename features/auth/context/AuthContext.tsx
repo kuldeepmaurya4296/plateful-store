@@ -20,30 +20,37 @@ const AuthProviderContent: React.FC<{ children: React.ReactNode }> = ({ children
   const isLoading = status === 'loading';
 
   useEffect(() => {
-    if (session?.user) {
-      const u = session.user as any;
-      setUser({
-        id: u.id || 'u1',
-        name: u.name || 'User',
-        email: u.email,
-        role: u.role || 'customer',
-        avatar: u.image || u.name?.slice(0, 2).toUpperCase() || 'U',
-        username: u.username || u.name?.toLowerCase().replace(/\s+/g, '') || 'user',
-        restaurantId: u.restaurantId,
-        counterId: u.counterId
-      });
-    } else {
-      const savedUser = typeof window !== 'undefined' ? localStorage.getItem('plateful_user') : null;
-      if (savedUser) {
-        try {
-          setUser(JSON.parse(savedUser));
-        } catch {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (session?.user) {
+        const u = session.user as unknown as Partial<User> & { image?: string };
+        setUser({
+          id: u.id || 'u1',
+          name: u.name || 'User',
+          email: u.email,
+          role: u.role || 'customer',
+          avatar: u.image || u.name?.slice(0, 2).toUpperCase() || 'U',
+          username: u.username || u.name?.toLowerCase().replace(/\s+/g, '') || 'user',
+          restaurantId: u.restaurantId,
+          counterId: u.counterId
+        });
+      } else {
+        const savedUser = typeof window !== 'undefined' ? localStorage.getItem('plateful_user') : null;
+        if (savedUser) {
+          try {
+            setUser(JSON.parse(savedUser));
+          } catch {
+            setUser(null);
+          }
+        } else {
           setUser(null);
         }
-      } else {
-        setUser(null);
       }
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [session]);
 
   const login = async (username: string, role: string, password?: string): Promise<boolean> => {

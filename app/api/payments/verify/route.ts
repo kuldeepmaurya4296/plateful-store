@@ -9,22 +9,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized: Authentication required.' }, { status: 401 });
     }
 
-    const { razorpayOrderId, razorpayPaymentId, razorpaySignature, isMock } = await req.json();
-
-    if (isMock) {
-      return NextResponse.json({
-        success: true,
-        verified: true,
-        paymentId: razorpayPaymentId || `pay_mock_${Date.now()}`,
-        message: 'Mock payment verified successfully.'
-      });
-    }
+    const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = await req.json();
 
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json({ error: 'Missing payment verification credentials.' }, { status: 400 });
     }
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || '7e1brirGKxSU6DSUcP6nUi12';
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      return NextResponse.json({ error: 'Payment gateway secret is not configured.' }, { status: 503 });
+    }
     const bodyStr = `${razorpayOrderId}|${razorpayPaymentId}`;
     
     const expectedSignature = crypto
@@ -44,8 +38,8 @@ export async function POST(req: Request) {
       paymentId: razorpayPaymentId,
       orderId: razorpayOrderId
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Payment verification error:', error);
-    return NextResponse.json({ error: error.message || 'Payment verification failed' }, { status: 500 });
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') || 'Payment verification failed' }, { status: 500 });
   }
 }

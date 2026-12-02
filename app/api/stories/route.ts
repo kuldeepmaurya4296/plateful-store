@@ -9,7 +9,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const restaurantId = searchParams.get('restaurantId');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (restaurantId) filter.restaurantId = restaurantId;
 
     // Filter out stories older than 24h unless marked as permanent
@@ -21,8 +21,8 @@ export async function GET(req: Request) {
 
     const stories = await Story.find(filter).sort({ createdAt: -1 }).lean();
     return NextResponse.json(stories);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -60,8 +60,8 @@ export async function POST(req: Request) {
       createdAt: now.toISOString()
     });
     return NextResponse.json(story, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 

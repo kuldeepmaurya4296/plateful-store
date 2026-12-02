@@ -1,306 +1,1233 @@
 export const usersData = [
   {
-    "id": "u1",
-    "name": "Riya Kapoor",
-    "email": "riya@example.com",
-    "phone": "+91-9876543210",
-    "role": "customer",
-    "avatar": "RK",
-    "username": "riya.eats",
-    "preferences": { "dietFilter": "veg", "city": "Mumbai" },
-    "followedRestaurants": ["r1", "r2"],
-    "wishlist": ["r1"]
+    id: "u1",
+    name: "Riya Kapoor",
+    email: "riya@example.com",
+    phone: "+91-9876543210",
+    role: "customer",
+    avatar: "RK",
+    username: "riya.eats",
+    preferences: { dietFilter: "veg", city: "Mumbai" },
+    followedRestaurants: ["r1", "r2"],
+    wishlist: ["r1"]
   },
   {
-    "id": "u_rahul",
-    "name": "Rahul Sharma",
-    "email": "rahul@example.com",
-    "phone": "+91-9811122233",
-    "role": "customer",
-    "avatar": "RS",
-    "username": "rahul.foodie",
-    "preferences": { "dietFilter": "both", "city": "Mumbai" },
-    "followedRestaurants": ["r1"],
-    "wishlist": []
+    id: "u_rahul",
+    name: "Rahul Sharma",
+    email: "rahul@example.com",
+    phone: "+91-9811122233",
+    role: "customer",
+    avatar: "RS",
+    username: "rahul.foodie",
+    preferences: { dietFilter: "both", city: "Mumbai" },
+    followedRestaurants: ["r1"],
+    wishlist: []
   },
   {
-    "id": "u2",
-    "name": "Vikram Mehta",
-    "role": "owner",
-    "username": "vikram.owner",
-    "restaurantId": "r1",
-    "avatar": "VM"
+    id: "u2",
+    name: "Vikram Mehta",
+    email: "vikram@spiceroute.com",
+    phone: "+91-9988776655",
+    role: "owner",
+    username: "vikram.owner",
+    restaurantId: "r1",
+    monthlySalary: 120000,
+    joinedDate: "2025-01-01",
+    avatar: "VM"
   },
   {
-    "id": "u3",
-    "name": "Priya Nair",
-    "role": "manager",
-    "username": "priya.manager",
-    "restaurantId": "r1",
-    "avatar": "PN"
+    id: "u3",
+    name: "Priya Nair",
+    email: "priya@spiceroute.com",
+    phone: "+91-9988776656",
+    role: "manager",
+    username: "priya.manager",
+    restaurantId: "r1",
+    monthlySalary: 65000,
+    joinedDate: "2025-03-01",
+    avatar: "PN"
   },
   {
-    "id": "u4",
-    "name": "Aman Joshi",
-    "role": "captain",
-    "username": "aman.captain",
-    "restaurantId": "r1",
-    "counterId": "c1",
-    "assignedTables": ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"],
-    "avatar": "AJ"
+    id: "u_cashier",
+    name: "Karan Malhotra",
+    email: "karan.cashier@spiceroute.com",
+    phone: "+91-9988776657",
+    role: "cashier",
+    username: "karan.cashier",
+    restaurantId: "r1",
+    monthlySalary: 32000,
+    joinedDate: "2025-06-01",
+    avatar: "KM"
   },
   {
-    "id": "u5",
-    "name": "Rohit Verma",
-    "role": "captain",
-    "username": "rohit.captain",
-    "restaurantId": "r1",
-    "counterId": "c2",
-    "assignedTables": ["t9", "t10", "t11", "t12"],
-    "avatar": "RV"
+    id: "u4",
+    name: "Aman Joshi",
+    email: "aman@spiceroute.com",
+    phone: "+91-9988776658",
+    role: "captain",
+    username: "aman.captain",
+    restaurantId: "r1",
+    counterId: "c1",
+    assignedTables: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"],
+    monthlySalary: 28000,
+    joinedDate: "2025-04-15",
+    avatar: "AJ"
   },
   {
-    "id": "u_super",
-    "name": "SaaS Platform Admin",
-    "role": "superadmin",
-    "username": "admin.saas",
-    "avatar": "SA"
+    id: "u5",
+    name: "Rohit Verma",
+    email: "rohit@spiceroute.com",
+    phone: "+91-9988776659",
+    role: "captain",
+    username: "rohit.captain",
+    restaurantId: "r1",
+    counterId: "c2",
+    assignedTables: ["t9", "t10", "t11", "t12", "t13", "t14"],
+    monthlySalary: 28000,
+    joinedDate: "2025-05-10",
+    avatar: "RV"
+  },
+  {
+    id: "u_chef",
+    name: "Suresh Chef",
+    email: "suresh@spiceroute.com",
+    phone: "+91-9988776660",
+    role: "head_chef",
+    username: "suresh.chef",
+    restaurantId: "r1",
+    pinCode: "1234",
+    inventoryPermission: true,
+    monthlySalary: 55000,
+    joinedDate: "2025-02-01",
+    avatar: "SC"
+  },
+  {
+    id: "u_super",
+    name: "SaaS Platform Admin",
+    email: "superadmin@plateful.app",
+    role: "superadmin",
+    username: "admin.saas",
+    avatar: "SA"
   }
 ];
 
 export const restaurantsData = [
   {
-    "id": "r1",
-    "name": "Spice Route",
-    "city": "Mumbai",
-    "address": "Bandra West, Mumbai",
-    "cuisine": "North Indian",
-    "rating": 4.6,
-    "reviewCount": 128,
-    "avatar": "SR",
-    "description": "Authentic North Indian cuisines featuring traditional tandoor items and artisanal curries.",
-    "phone": "+91-9988776655",
-    "email": "contact@spiceroute.com",
-    "features": ["Veg", "Non-Veg", "Dine-in", "Pre-book"],
-    "coverImage": "/images/spice-route.jpg",
-    "subscriptionPlan": "Enterprise",
-    "subscriptionStatus": "Active"
+    id: "r1",
+    name: "Spice Route",
+    city: "Mumbai",
+    address: "Bandra West, Mumbai",
+    cuisine: "North Indian",
+    rating: 4.8,
+    reviewCount: 142,
+    avatar: "SR",
+    description: "Authentic North Indian cuisines featuring traditional tandoor items, slow-cooked dal makhani, and artisanal curries.",
+    phone: "+91-9988776655",
+    email: "contact@spiceroute.com",
+    features: ["Veg", "Non-Veg", "Dine-in", "Pre-book", "AC Indoor", "Outdoor Patio"],
+    coverImage: "/images/spice-route.jpg",
+    subscriptionPlan: "Enterprise",
+    subscriptionStatus: "Active"
   },
   {
-    "id": "r2",
-    "name": "Grill House",
-    "city": "Mumbai",
-    "address": "Andheri West, Mumbai",
-    "cuisine": "BBQ & Grills",
-    "rating": 4.3,
-    "reviewCount": 89,
-    "avatar": "GH",
-    "description": "Smoked grills, barbecued kebabs, and a live grill table experience.",
-    "phone": "+91-9988776644",
-    "email": "contact@grillhouse.com",
-    "features": ["Non-Veg", "Dine-in", "Bar"],
-    "coverImage": "/images/grill-house.jpg",
-    "subscriptionPlan": "Premium",
-    "subscriptionStatus": "Active"
+    id: "r2",
+    name: "Grill House",
+    city: "Mumbai",
+    address: "Andheri West, Mumbai",
+    cuisine: "BBQ & Grills",
+    rating: 4.3,
+    reviewCount: 89,
+    avatar: "GH",
+    description: "Smoked grills, barbecued kebabs, and an interactive live grill table experience.",
+    phone: "+91-9988776644",
+    email: "contact@grillhouse.com",
+    features: ["Non-Veg", "Dine-in", "Bar"],
+    coverImage: "/images/grill-house.jpg",
+    subscriptionPlan: "Premium",
+    subscriptionStatus: "Active"
   },
   {
-    "id": "r3",
-    "name": "Cafe Mocha",
-    "city": "Mumbai",
-    "address": "Powai, Mumbai",
-    "cuisine": "Cafe & Desserts",
-    "rating": 4.5,
-    "reviewCount": 215,
-    "avatar": "CM",
-    "description": "Artisanal coffees, hand-crafted chocolates, and high-quality desserts in an ambient setting.",
-    "phone": "+91-9988776633",
-    "email": "hello@cafemocha.com",
-    "features": ["Veg", "Dine-in", "Desserts"],
-    "coverImage": "/images/cafe-mocha.jpg",
-    "subscriptionPlan": "Basic",
-    "subscriptionStatus": "Active"
+    id: "r3",
+    name: "Cafe Mocha",
+    city: "Mumbai",
+    address: "Powai, Mumbai",
+    cuisine: "Cafe & Desserts",
+    rating: 4.5,
+    reviewCount: 215,
+    avatar: "CM",
+    description: "Artisanal single-origin coffees, hand-crafted Belgian chocolates, and specialty desserts in a warm aesthetic setting.",
+    phone: "+91-9988776633",
+    email: "hello@cafemocha.com",
+    features: ["Veg", "Dine-in", "Desserts"],
+    coverImage: "/images/cafe-mocha.jpg",
+    subscriptionPlan: "Basic",
+    subscriptionStatus: "Active"
   }
 ];
 
 export const menuItemsData = [
   {
-    "id": "m1",
-    "restaurantId": "r1",
-    "name": "Volcano paneer tikka",
-    "price": 320,
-    "category": "Starters",
-    "isVeg": true,
-    "isAvailable": true,
-    "description": "Smoky cottage cheese skewers marinated in hot spices, served with mint dip.",
-    "presentationNote": "Served hot on slate, garnished with micro-greens and dry-ice smoke effect.",
-    "image": "/images/paneer-tikka.jpg"
+    id: "m1",
+    restaurantId: "r1",
+    name: "Volcano paneer tikka",
+    price: 320,
+    category: "Starters",
+    isVeg: true,
+    isAvailable: true,
+    description: "Smoky cottage cheese skewers marinated in hot Kashmiri red chillies and mustard oil, served with mint emulsion.",
+    presentationNote: "Served bubbling hot on black volcanic slate, garnished with micro-greens and dry-ice vapor cascade.",
+    image: "/images/paneer-tikka.jpg"
   },
   {
-    "id": "m2",
-    "restaurantId": "r1",
-    "name": "Galouti dream",
-    "price": 450,
-    "category": "Mains",
-    "isVeg": false,
-    "isAvailable": true,
-    "description": "Melt-in-mouth minced mutton patties spiced with house blend, served with saffron mini-naan.",
-    "presentationNote": "Plated with silver foil wrap, edible flower, and fresh rose petals.",
-    "image": "/images/galouti.jpg"
+    id: "m2",
+    restaurantId: "r1",
+    name: "Galouti dream",
+    price: 450,
+    category: "Mains",
+    isVeg: false,
+    isAvailable: true,
+    description: "Melt-in-mouth minced mutton patties spiced with 32 fragrant Lucknowi herbs, served with saffron mini-sheermal.",
+    presentationNote: "Plated with pure edible silver leaf, pickled onion curls, and freshly bloomed edible rose petals.",
+    image: "/images/galouti.jpg"
   },
   {
-    "id": "m3",
-    "restaurantId": "r1",
-    "name": "Truffle butter naan",
-    "price": 120,
-    "category": "Starters",
-    "isVeg": true,
-    "isAvailable": true,
-    "description": "Leavened flatbread baked in clay tandoor, brushed with truffle butter and fresh herbs.",
-    "presentationNote": "Folded into triangles, served in a warm canvas pouch.",
-    "image": "/images/truffle-naan.jpg"
+    id: "m3",
+    restaurantId: "r1",
+    name: "Truffle butter naan",
+    price: 120,
+    category: "Breads",
+    isVeg: true,
+    isAvailable: true,
+    description: "Leavened flatbread baked in clay tandoor, brushed generously with black truffle butter and sea salt crystals.",
+    presentationNote: "Cut into diamond triangles, delivered warm inside a rustic artisan linen warmer pouch.",
+    image: "/images/truffle-naan.jpg"
   },
   {
-    "id": "m4",
-    "restaurantId": "r1",
-    "name": "Midnight cocoa cloud",
-    "price": 250,
-    "category": "Desserts",
-    "isVeg": true,
-    "isAvailable": true,
-    "description": "Rich 70% dark chocolate mousse resting on a flourless sponge, topped with cocoa dust.",
-    "presentationNote": "Presented inside a glass dome filled with cold cherry-smoke vapor.",
-    "image": "/images/cocoa-cloud.jpg"
+    id: "m4",
+    restaurantId: "r1",
+    name: "Midnight cocoa cloud",
+    price: 250,
+    category: "Desserts",
+    isVeg: true,
+    isAvailable: true,
+    description: "Rich 70% Single Origin dark chocolate mousse resting on a flourless cocoa sponge with raspberry coulis core.",
+    presentationNote: "Enclosed in a crystal cloche filled with cold cherrywood smoke that billows when opened table-side.",
+    image: "/images/cocoa-cloud.jpg"
   },
   {
-    "id": "m5",
-    "restaurantId": "r1",
-    "name": "Dahi ke sholey",
-    "price": 280,
-    "category": "Starters",
-    "isVeg": true,
-    "isAvailable": true,
-    "description": "Crispy bread rolls stuffed with spiced hung curd and fresh bell peppers.",
-    "presentationNote": "Sliced diagonally, served on a long ceramic dish with sweet chili dip.",
-    "image": "/images/dahi-sholey.jpg"
+    id: "m5",
+    restaurantId: "r1",
+    name: "Dahi ke sholey",
+    price: 280,
+    category: "Starters",
+    isVeg: true,
+    isAvailable: true,
+    description: "Crispy bread parcels stuffed with velvety spiced hung curd, crushed roasted cumin, and sweet bell peppers.",
+    presentationNote: "Sliced diagonally on a handmade ceramic trough with tamarind glaze and green mango salsa.",
+    image: "/images/dahi-sholey.jpg"
   },
   {
-    "id": "m6",
-    "restaurantId": "r1",
-    "name": "Murg malai kebab",
-    "price": 380,
-    "category": "Starters",
-    "isVeg": false,
-    "isAvailable": true,
-    "description": "Boneless chicken cubes marinated in cardamom-spiced cream and grilled to perfection.",
-    "presentationNote": "Threaded on brass skewers, served with onion rings and lemon wedges.",
-    "image": "/images/murgh-malai.jpg"
+    id: "m6",
+    restaurantId: "r1",
+    name: "Murg malai kebab",
+    price: 380,
+    category: "Starters",
+    isVeg: false,
+    isAvailable: true,
+    description: "Tender chicken suprêmes steeped in green cardamom cream, royal cumin, and charcoal grilled on iron skewers.",
+    presentationNote: "Served upright on brass mini-skewers, garnished with charred lime wheels and pomegranate pearls.",
+    image: "/images/murgh-malai.jpg"
   },
   {
-    "id": "m7",
-    "restaurantId": "r2",
-    "name": "Smoked lamb chops",
-    "price": 550,
-    "category": "Starters",
-    "isVeg": false,
-    "isAvailable": true,
-    "description": "Hickory-smoked prime lamb chops brushed with a spicy BBQ glaze.",
-    "presentationNote": "Arranged upright, garnished with toasted sesame seeds and fresh chives.",
-    "image": "/images/lamb-chops.jpg"
+    id: "m7",
+    restaurantId: "r1",
+    name: "Dal Makhani Grand Cru",
+    price: 340,
+    category: "Mains",
+    isVeg: true,
+    isAvailable: true,
+    description: "Black lentils slow-cooked for 36 hours over gentle charcoal embers, enriched with churned white butter and tomato puree.",
+    presentationNote: "Served in a rustic copper handi with an aromatic dollop of cultured butter and fresh ginger juliennes.",
+    image: "/images/dal-makhani.jpg"
   },
   {
-    "id": "m8",
-    "restaurantId": "r3",
-    "name": "Hot Fudge Affogato",
-    "price": 180,
-    "category": "Desserts",
-    "isVeg": true,
-    "isAvailable": true,
-    "description": "Double shot of hot espresso poured over Madagascar vanilla bean gelato.",
-    "presentationNote": "Served in a crystal cup with chocolate chip cookie on the side.",
-    "image": "/images/affogato.jpg"
+    id: "m8",
+    restaurantId: "r2",
+    name: "Smoked lamb chops",
+    price: 550,
+    category: "Grills",
+    isVeg: false,
+    isAvailable: true,
+    description: "Hickory-smoked Australian lamb chops glazed with smoky bourbon honey sauce.",
+    presentationNote: "Served on a cast-iron sizzler plate over caramelized sweet onions.",
+    image: "/images/lamb-chops.jpg"
+  },
+  {
+    id: "m9",
+    restaurantId: "r3",
+    name: "Hot Fudge Affogato",
+    price: 180,
+    category: "Desserts",
+    isVeg: true,
+    isAvailable: true,
+    description: "Double shot of fresh Arabica espresso poured over Madagascar vanilla bean gelato.",
+    presentationNote: "Crystal glass with artisanal biscotti crumble.",
+    image: "/images/affogato.jpg"
   }
 ];
 
 export const tablesData = [
-  { "id": "t1", "number": 1, "capacity": 4, "status": "available", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t1", "activeSession": null },
-  { "id": "t2", "number": 2, "capacity": 2, "status": "occupied", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t2", "activeSession": { "customerName": "Rahul Sharma", "customerPhone": "+91-9811122233", "startedBy": "u4", "startedAt": "2026-07-11T17:30:00+05:30", "items": [{ "menuItemId": "m2", "quantity": 1, "name": "Galouti dream", "price": 450 }], "total": 450, "preparationNote": "Make it spice level medium please" } },
-  { "id": "t3", "number": 3, "capacity": 6, "status": "billing", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t3", "activeSession": { "customerName": "Preeti Sinha", "customerPhone": "+91-9822233344", "startedBy": "u4", "startedAt": "2026-07-11T17:15:00+05:30", "items": [{ "menuItemId": "m1", "quantity": 1, "name": "Volcano paneer tikka", "price": 320 }, { "menuItemId": "m3", "quantity": 2, "name": "Truffle butter naan", "price": 120 }], "total": 560, "preparationNote": "" } },
-  { "id": "t4", "number": 4, "capacity": 4, "status": "occupied", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t4", "activeSession": { "customerName": "Karan Johar", "customerPhone": "+91-9833344455", "startedBy": "u4", "startedAt": "2026-07-11T17:40:00+05:30", "items": [{ "menuItemId": "m1", "quantity": 1, "name": "Volcano paneer tikka", "price": 320 }, { "menuItemId": "m3", "quantity": 2, "name": "Truffle butter naan", "price": 120 }, { "menuItemId": "m4", "quantity": 1, "name": "Midnight cocoa cloud", "price": 250 }], "total": 810, "preparationNote": "No onions in the garnish" } },
-  { "id": "t5", "number": 5, "capacity": 4, "status": "available", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t5", "activeSession": null },
-  { "id": "t6", "number": 6, "capacity": 8, "status": "available", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t6", "activeSession": null },
-  { "id": "t7", "number": 7, "capacity": 4, "status": "occupied", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t7", "activeSession": { "customerName": "Anil Kapoor", "customerPhone": "+91-9844455566", "startedBy": "u4", "startedAt": "2026-07-11T17:50:00+05:30", "items": [{ "menuItemId": "m5", "quantity": 2, "name": "Dahi ke sholey", "price": 280 }], "total": 560, "preparationNote": "" } },
-  { "id": "t8", "number": 8, "capacity": 6, "status": "billing", "counterId": "c1", "restaurantId": "r1", "qrToken": "qr_t8", "activeSession": { "customerName": "Sunil Dutt", "customerPhone": "+91-9855566677", "startedBy": "u4", "startedAt": "2026-07-11T17:10:00+05:30", "items": [{ "menuItemId": "m2", "quantity": 2, "name": "Galouti dream", "price": 450 }, { "menuItemId": "m4", "quantity": 2, "name": "Midnight cocoa cloud", "price": 250 }], "total": 1400, "preparationNote": "" } },
-  { "id": "t9", "number": 9, "capacity": 4, "status": "occupied", "counterId": "c2", "restaurantId": "r1", "qrToken": "qr_t9", "activeSession": { "customerName": "Ayesha Roy", "customerPhone": "+91-9866677788", "startedBy": "u5", "startedAt": "2026-07-11T17:45:00+05:30", "items": [{ "menuItemId": "m6", "quantity": 1, "name": "Murg malai kebab", "price": 380 }], "total": 380, "preparationNote": "Serve as soon as ready" } },
-  { "id": "t10", "number": 10, "capacity": 2, "status": "available", "counterId": "c2", "restaurantId": "r1", "qrToken": "qr_t10", "activeSession": null },
-  { "id": "t11", "number": 11, "capacity": 4, "status": "available", "counterId": "c2", "restaurantId": "r1", "qrToken": "qr_t11", "activeSession": null },
-  { "id": "t12", "number": 12, "capacity": 6, "status": "available", "counterId": "c2", "restaurantId": "r1", "qrToken": "qr_t12", "activeSession": null }
+  {
+    id: "t1",
+    number: 1,
+    capacity: 4,
+    status: "available",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t1",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t2",
+    number: 2,
+    capacity: 2,
+    status: "occupied",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t2",
+    section: "Indoor",
+    isJoinable: false,
+    hasBillBadge: false,
+    activeSession: {
+      customerName: "Rahul Sharma",
+      customerPhone: "+91-9811122233",
+      startedBy: "u4",
+      startedAt: new Date(Date.now() - 35 * 60 * 1000).toISOString(),
+      items: [{ menuItemId: "m2", quantity: 1, name: "Galouti dream", price: 450 }],
+      total: 450,
+      preparationNote: "Make it spice level medium please"
+    }
+  },
+  {
+    id: "t3",
+    number: 3,
+    capacity: 6,
+    status: "billing",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t3",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: true,
+    activeSession: {
+      customerName: "Preeti Sinha",
+      customerPhone: "+91-9822233344",
+      startedBy: "u4",
+      startedAt: new Date(Date.now() - 55 * 60 * 1000).toISOString(),
+      items: [
+        { menuItemId: "m1", quantity: 1, name: "Volcano paneer tikka", price: 320 },
+        { menuItemId: "m3", quantity: 2, name: "Truffle butter naan", price: 120 }
+      ],
+      total: 560,
+      preparationNote: ""
+    }
+  },
+  {
+    id: "t4",
+    number: 4,
+    capacity: 4,
+    status: "occupied",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t4",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: true,
+    activeSession: {
+      customerName: "Karan Johar",
+      customerPhone: "+91-9833344455",
+      startedBy: "u4",
+      startedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
+      items: [
+        { menuItemId: "m1", quantity: 1, name: "Volcano paneer tikka", price: 320 },
+        { menuItemId: "m3", quantity: 2, name: "Truffle butter naan", price: 120 },
+        { menuItemId: "m4", quantity: 1, name: "Midnight cocoa cloud", price: 250 }
+      ],
+      total: 810,
+      preparationNote: "No raw onions in the salad garnish"
+    }
+  },
+  {
+    id: "t5",
+    number: 5,
+    capacity: 4,
+    status: "booked_soon",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t5",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    upcomingBooking: {
+      bookingId: "b_today_t5",
+      customerName: "Vikram Singhania",
+      partySize: 4,
+      timeSlot: "07:00 PM - 10:00 PM",
+      startsInMinutes: 15,
+      hasPreOrder: true
+    },
+    activeSession: null
+  },
+  {
+    id: "t6",
+    number: 6,
+    capacity: 8,
+    status: "available",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t6",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t7",
+    number: 7,
+    capacity: 4,
+    status: "occupied",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t7",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: {
+      customerName: "Anil Kapoor",
+      customerPhone: "+91-9844455566",
+      startedBy: "u4",
+      startedAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+      items: [{ menuItemId: "m5", quantity: 2, name: "Dahi ke sholey", price: 280 }],
+      total: 560,
+      preparationNote: ""
+    }
+  },
+  {
+    id: "t8",
+    number: 8,
+    capacity: 6,
+    status: "booked_later",
+    counterId: "c1",
+    restaurantId: "r1",
+    qrToken: "qr_t8",
+    section: "Indoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    upcomingBooking: {
+      bookingId: "b_t8_later",
+      customerName: "Sanjay Gupta",
+      partySize: 6,
+      timeSlot: "08:30 PM - 11:30 PM",
+      startsInMinutes: 110,
+      hasPreOrder: false
+    },
+    activeSession: null
+  },
+  {
+    id: "t9",
+    number: 9,
+    capacity: 4,
+    status: "occupied",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t9",
+    section: "Outdoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: {
+      customerName: "Ayesha Roy",
+      customerPhone: "+91-9866677788",
+      startedBy: "u5",
+      startedAt: new Date(Date.now() - 18 * 60 * 1000).toISOString(),
+      items: [{ menuItemId: "m6", quantity: 1, name: "Murg malai kebab", price: 380 }],
+      total: 380,
+      preparationNote: "Outdoor heaters please"
+    }
+  },
+  {
+    id: "t10",
+    number: 10,
+    capacity: 2,
+    status: "available",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t10",
+    section: "Outdoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t11",
+    number: 11,
+    capacity: 4,
+    status: "available",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t11",
+    section: "Outdoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t12",
+    number: 12,
+    capacity: 6,
+    status: "available",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t12",
+    section: "Outdoor",
+    isJoinable: true,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t13",
+    number: 13,
+    capacity: 8,
+    status: "available",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t13",
+    section: "VIP",
+    isJoinable: false,
+    hasBillBadge: false,
+    activeSession: null
+  },
+  {
+    id: "t14",
+    number: 14,
+    capacity: 10,
+    status: "occupied",
+    counterId: "c2",
+    restaurantId: "r1",
+    qrToken: "qr_t14",
+    section: "VIP",
+    isJoinable: false,
+    hasBillBadge: false,
+    activeSession: {
+      customerName: "Sameer Nair",
+      customerPhone: "+91-9877700112",
+      startedBy: "u5",
+      startedAt: new Date(Date.now() - 50 * 60 * 1000).toISOString(),
+      items: [
+        { menuItemId: "m2", quantity: 3, name: "Galouti dream", price: 450 },
+        { menuItemId: "m7", quantity: 2, name: "Dal Makhani Grand Cru", price: 340 },
+        { menuItemId: "m3", quantity: 5, name: "Truffle butter naan", price: 120 }
+      ],
+      total: 2630,
+      preparationNote: "Celebration dinner. Serve appetizers together."
+    }
+  }
+];
+
+export const kitchenTicketsData = [
+  {
+    id: "kt_urgent_t5",
+    serialNumber: 13,
+    restaurantId: "r1",
+    source: "preorder",
+    tableNumber: 5,
+    customerName: "Vikram Singhania",
+    items: [
+      { name: "Galouti dream", quantity: 2, notes: "Lucknowi spiced, extra soft" },
+      { name: "Volcano paneer tikka", quantity: 1, notes: "Mild chili for kids" }
+    ],
+    preparationNote: "GUEST ARRIVING IN 15 MINS (TABLE 5 PRE-ORDER)",
+    isUrgentPreorder: true,
+    status: "pending",
+    createdAt: new Date(Date.now() - 5 * 60 * 1000)
+  },
+  {
+    id: "kt_14",
+    serialNumber: 14,
+    restaurantId: "r1",
+    orderId: "o1",
+    source: "dine_in",
+    tableNumber: 4,
+    customerName: "Karan Johar",
+    items: [
+      { name: "Volcano paneer tikka", quantity: 1, notes: "Dry ice on slate" },
+      { name: "Truffle butter naan", quantity: 2, notes: "Crispy edges" },
+      { name: "Midnight cocoa cloud", quantity: 1, isAddOn: true, notes: "ADD-ON ORDER" }
+    ],
+    preparationNote: "No raw onions on garnish",
+    isUrgentPreorder: false,
+    status: "preparing",
+    createdAt: new Date(Date.now() - 12 * 60 * 1000) // Amber timer >10m
+  },
+  {
+    id: "kt_15",
+    serialNumber: 15,
+    restaurantId: "r1",
+    orderId: "o1041",
+    source: "parcel",
+    customerName: "Amit Trivedi",
+    items: [
+      { name: "Galouti dream", quantity: 1, notes: "Packed hot" },
+      { name: "Truffle butter naan", quantity: 2, notes: "Foil wrapped" }
+    ],
+    preparationNote: "Parcel counter pickup",
+    isUrgentPreorder: false,
+    status: "preparing",
+    createdAt: new Date(Date.now() - 22 * 60 * 1000) // Red timer >20m
+  },
+  {
+    id: "kt_16",
+    serialNumber: 16,
+    restaurantId: "r1",
+    orderId: "o1042",
+    source: "online",
+    customerName: "Suresh Gupta",
+    items: [
+      { name: "Volcano paneer tikka", quantity: 2, notes: "Extra mint chutney" }
+    ],
+    preparationNote: "Zomato delivery partner waiting",
+    isUrgentPreorder: false,
+    status: "pending",
+    createdAt: new Date(Date.now() - 3 * 60 * 1000)
+  },
+  {
+    id: "kt_done_1",
+    serialNumber: 12,
+    restaurantId: "r1",
+    source: "dine_in",
+    tableNumber: 2,
+    customerName: "Rahul Sharma",
+    items: [
+      { name: "Galouti dream", quantity: 1, notes: "Medium spice" }
+    ],
+    status: "ready",
+    createdAt: new Date(Date.now() - 28 * 60 * 1000),
+    readyAt: new Date(Date.now() - 4 * 60 * 1000) // Within 10 min recall window
+  }
+];
+
+export const tableCallsData = [
+  {
+    id: "call_1",
+    restaurantId: "r1",
+    tableId: "t4",
+    tableNumber: 4,
+    reason: "bill",
+    customNote: "Ready to pay via UPI QR code",
+    status: "new",
+    calledAt: new Date(Date.now() - 2 * 60 * 1000)
+  },
+  {
+    id: "call_2",
+    restaurantId: "r1",
+    tableId: "t2",
+    tableNumber: 2,
+    reason: "water",
+    customNote: "Warm water please",
+    status: "on_my_way",
+    respondedBy: "Aman Joshi",
+    calledAt: new Date(Date.now() - 6 * 60 * 1000),
+    respondedAt: new Date(Date.now() - 4 * 60 * 1000)
+  }
+];
+
+export const inventoryPartnersData = [
+  {
+    id: "partner_1",
+    restaurantId: "r1",
+    name: "Sharma Dairy Products",
+    category: "Dairy & Milk",
+    mobile: "+91-9820112345",
+    email: "orders@sharmadairy.in",
+    shopAddress: "Gala 4, Pali Market, Bandra West, Mumbai",
+    notes: "Daily delivery at 6:00 AM. Invoices paid bi-weekly via NEFT."
+  },
+  {
+    id: "partner_2",
+    restaurantId: "r1",
+    name: "Fresh Mart Farm Produce",
+    category: "Vegetables & Herbs",
+    mobile: "+91-9820223456",
+    email: "freshmart.mumbai@gmail.com",
+    shopAddress: "Wholesale Veg Yard, APMC Market, Vashi",
+    notes: "Grade A organic herbs and micro-greens. Pre-order 12 hours prior."
+  },
+  {
+    id: "partner_3",
+    restaurantId: "r1",
+    name: "Annapurna Grocery Traders",
+    category: "Dry Staples & Spices",
+    mobile: "+91-9820334567",
+    email: "sales@annapurnatraders.co.in",
+    shopAddress: "Bazaar Lane, Dadar Wholesale Market, Mumbai",
+    notes: "Basmati rice, Kashmiri chili, saffron, pure ghee. Net-30 credit terms."
+  }
+];
+
+export const inventoryItemsData = [
+  {
+    id: "inv_1",
+    restaurantId: "r1",
+    name: "Full Cream Cow Milk",
+    category: "Dairy",
+    currentStock: 9,
+    unit: "ltr",
+    minThreshold: 15,
+    orderUpToLevel: 45,
+    lastClosingStock: 12,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_1",
+    partnerName: "Sharma Dairy Products",
+    costPerUnit: 66
+  },
+  {
+    id: "inv_2",
+    restaurantId: "r1",
+    name: "Fresh Malai Paneer",
+    category: "Dairy",
+    currentStock: 6,
+    unit: "kg",
+    minThreshold: 10,
+    orderUpToLevel: 30,
+    lastClosingStock: 8,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_1",
+    partnerName: "Sharma Dairy Products",
+    costPerUnit: 340
+  },
+  {
+    id: "inv_3",
+    restaurantId: "r1",
+    name: "Truffle Cultured Butter",
+    category: "Dairy",
+    currentStock: 3.5,
+    unit: "kg",
+    minThreshold: 5,
+    orderUpToLevel: 15,
+    lastClosingStock: 4,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_1",
+    partnerName: "Sharma Dairy Products",
+    costPerUnit: 850
+  },
+  {
+    id: "inv_4",
+    restaurantId: "r1",
+    name: "Royal Basmati Rice XXL",
+    category: "Staples",
+    currentStock: 48,
+    unit: "kg",
+    minThreshold: 20,
+    orderUpToLevel: 80,
+    lastClosingStock: 52,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_3",
+    partnerName: "Annapurna Grocery Traders",
+    costPerUnit: 95
+  },
+  {
+    id: "inv_5",
+    restaurantId: "r1",
+    name: "Ripe Hybrid Tomatoes",
+    category: "Produce",
+    currentStock: 28,
+    unit: "kg",
+    minThreshold: 15,
+    orderUpToLevel: 50,
+    lastClosingStock: 32,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_2",
+    partnerName: "Fresh Mart Farm Produce",
+    costPerUnit: 35
+  },
+  {
+    id: "inv_6",
+    restaurantId: "r1",
+    name: "Fine Maida Flour",
+    category: "Staples",
+    currentStock: 7,
+    unit: "kg",
+    minThreshold: 12,
+    orderUpToLevel: 40,
+    lastClosingStock: 9,
+    lastUpdatedDate: new Date().toISOString().split("T")[0],
+    partnerId: "partner_3",
+    partnerName: "Annapurna Grocery Traders",
+    costPerUnit: 42
+  }
 ];
 
 export const ordersData = [
-  { "id": "o1042", "restaurantId": "r1", "type": "online", "items": [{ "menuItemId": "m1", "quantity": 2, "name": "Volcano paneer tikka", "price": 270 }], "total": 540, "status": "pending", "createdAt": "2026-07-11T18:05:00+05:30", "customerName": "Suresh Gupta", "customerPhone": "+91-9922334455", "deliveryAddress": "Flat 302, Sea Breeze, Bandra West" },
-  { "id": "o1041", "restaurantId": "r1", "type": "online", "items": [{ "menuItemId": "m2", "quantity": 1, "name": "Galouti dream", "price": 450 }, { "menuItemId": "m3", "quantity": 2, "name": "Truffle butter naan", "price": 85 }], "total": 620, "status": "preparing", "createdAt": "2026-07-11T17:55:00+05:30", "customerName": "Amit Trivedi", "customerPhone": "+91-9933445566", "deliveryAddress": "Bunglow 12, Pali Hill, Bandra West" },
-  { "id": "o1040", "restaurantId": "r1", "type": "online", "items": [{ "menuItemId": "m4", "quantity": 3, "name": "Midnight cocoa cloud", "price": 250 }], "total": 750, "status": "ready", "createdAt": "2026-07-11T17:40:00+05:30", "customerName": "Neha Kakkar", "customerPhone": "+91-9944556677", "deliveryAddress": "Silver Sands, Carter Road" },
-  { "id": "o1", "restaurantId": "r1", "type": "dine-in", "tableId": "t4", "items": [{ "menuItemId": "m1", "quantity": 1, "name": "Volcano paneer tikka", "price": 320 }, { "menuItemId": "m3", "quantity": 2, "name": "Truffle butter naan", "price": 120 }, { "menuItemId": "m4", "quantity": 1, "name": "Midnight cocoa cloud", "price": 250 }], "total": 810, "status": "preparing", "createdAt": "2026-07-11T17:40:00+05:30", "customerName": "Karan Johar", "customerPhone": "+91-9833344455" }
+  {
+    id: "o1042",
+    restaurantId: "r1",
+    type: "online",
+    items: [{ menuItemId: "m1", quantity: 2, name: "Volcano paneer tikka", price: 320 }],
+    total: 640,
+    status: "pending",
+    createdAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(),
+    customerName: "Suresh Gupta",
+    customerPhone: "+91-9922334455",
+    deliveryAddress: "Flat 302, Sea Breeze Apartments, Bandra West"
+  },
+  {
+    id: "o1041",
+    restaurantId: "r1",
+    type: "online",
+    items: [
+      { menuItemId: "m2", quantity: 1, name: "Galouti dream", price: 450 },
+      { menuItemId: "m3", quantity: 2, name: "Truffle butter naan", price: 120 }
+    ],
+    total: 690,
+    status: "preparing",
+    createdAt: new Date(Date.now() - 22 * 60 * 1000).toISOString(),
+    customerName: "Amit Trivedi",
+    customerPhone: "+91-9933445566",
+    deliveryAddress: "Bungalow 12, Pali Hill, Bandra West"
+  },
+  {
+    id: "o1040",
+    restaurantId: "r1",
+    type: "online",
+    items: [{ menuItemId: "m4", quantity: 3, name: "Midnight cocoa cloud", price: 250 }],
+    total: 750,
+    status: "ready",
+    createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+    customerName: "Neha Kakkar",
+    customerPhone: "+91-9944556677",
+    deliveryAddress: "Silver Sands, Carter Road, Bandra"
+  },
+  {
+    id: "o1",
+    restaurantId: "r1",
+    type: "dine-in",
+    tableId: "t4",
+    items: [
+      { menuItemId: "m1", quantity: 1, name: "Volcano paneer tikka", price: 320 },
+      { menuItemId: "m3", quantity: 2, name: "Truffle butter naan", price: 120 },
+      { menuItemId: "m4", quantity: 1, name: "Midnight cocoa cloud", price: 250 }
+    ],
+    total: 810,
+    status: "preparing",
+    createdAt: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
+    customerName: "Karan Johar",
+    customerPhone: "+91-9833344455"
+  }
 ];
 
 export const billsData = [
-  { "id": "B-2291", "tableNumber": 6, "restaurantId": "r1", "customerName": "Siddharth Malhotra", "customerPhone": "+91-9877788899", "paymentMode": "UPI", "total": 1240, "tax": 100, "discount": 0, "grandTotal": 1240, "startedBy": "u3", "settledBy": "u3", "createdAt": "2026-07-10T21:42:00+05:30", "items": [{ "name": "Galouti dream", "quantity": 2, "price": 450 }, { "name": "Truffle butter naan", "quantity": 2, "price": 120 }, { "name": "Midnight cocoa cloud", "quantity": 1, "price": 250 }] },
-  { "id": "B-2290", "tableNumber": 2, "restaurantId": "r1", "customerName": "Varun Dhawan", "customerPhone": "+91-9888899900", "paymentMode": "Cash", "total": 860, "tax": 60, "discount": 0, "grandTotal": 860, "startedBy": "u4", "settledBy": "u4", "createdAt": "2026-07-10T21:05:00+05:30", "items": [{ "name": "Volcano paneer tikka", "quantity": 2, "price": 320 }, { "name": "Truffle butter naan", "quantity": 2, "price": 110 }] },
-  { "id": "B-2289", "tableNumber": 9, "restaurantId": "r1", "customerName": "Alia Bhatt", "customerPhone": "+91-9899900011", "paymentMode": "Card", "total": 2140, "tax": 180, "discount": 100, "grandTotal": 2140, "startedBy": "u5", "settledBy": "u3", "createdAt": "2026-07-10T20:38:00+05:30", "items": [{ "name": "Galouti dream", "quantity": 3, "price": 450 }, { "name": "Murg malai kebab", "quantity": 1, "price": 380 }, { "name": "Midnight cocoa cloud", "quantity": 2, "price": 250 }] },
-  { "id": "B-2288", "tableNumber": 3, "restaurantId": "r1", "customerName": "Rajkumar Rao", "customerPhone": "+91-9900011122", "paymentMode": "UPI", "total": 540, "tax": 40, "discount": 0, "grandTotal": 540, "startedBy": "u4", "settledBy": "u4", "createdAt": "2026-07-10T20:02:00+05:30", "items": [{ "name": "Volcano paneer tikka", "quantity": 1, "price": 320 }, { "name": "Truffle butter naan", "quantity": 2, "price": 110 }] }
+  {
+    id: "B-2291",
+    invoiceNumber: "INV-2026-0001",
+    billingType: "dine_in",
+    tableNumber: 6,
+    restaurantId: "r1",
+    customerName: "Siddharth Malhotra",
+    customerPhone: "+91-9877788899",
+    paymentMode: "UPI",
+    subtotal: 1420,
+    cgst: 35.5,
+    sgst: 35.5,
+    serviceCharge: 71,
+    advanceDeducted: 0,
+    roundOff: 0,
+    total: 1420,
+    tax: 71,
+    discount: 0,
+    grandTotal: 1562,
+    refundStatus: "none",
+    startedBy: "u3",
+    settledBy: "u_cashier",
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    items: [
+      { name: "Galouti dream", quantity: 2, price: 450 },
+      { name: "Truffle butter naan", quantity: 2, price: 120 },
+      { name: "Midnight cocoa cloud", quantity: 1, price: 250 }
+    ]
+  },
+  {
+    id: "B-2290",
+    invoiceNumber: "INV-2026-0002",
+    billingType: "dine_in",
+    tableNumber: 2,
+    restaurantId: "r1",
+    customerName: "Varun Dhawan",
+    customerPhone: "+91-9888899900",
+    paymentMode: "Cash",
+    subtotal: 860,
+    cgst: 21.5,
+    sgst: 21.5,
+    serviceCharge: 43,
+    advanceDeducted: 0,
+    roundOff: 0,
+    total: 860,
+    tax: 43,
+    discount: 0,
+    grandTotal: 946,
+    refundStatus: "none",
+    startedBy: "u4",
+    settledBy: "u4",
+    createdAt: new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString(),
+    items: [
+      { name: "Volcano paneer tikka", quantity: 2, price: 320 },
+      { name: "Truffle butter naan", quantity: 2, price: 110 }
+    ]
+  },
+  {
+    id: "B-2289",
+    invoiceNumber: "INV-2026-0003",
+    billingType: "dine_in",
+    tableNumber: 9,
+    restaurantId: "r1",
+    customerName: "Alia Bhatt",
+    customerPhone: "+91-9899900011",
+    paymentMode: "Card",
+    subtotal: 2180,
+    cgst: 54.5,
+    sgst: 54.5,
+    serviceCharge: 109,
+    advanceDeducted: 500,
+    roundOff: 0,
+    total: 2180,
+    tax: 109,
+    discount: 100,
+    grandTotal: 1898,
+    refundStatus: "none",
+    startedBy: "u5",
+    settledBy: "u_cashier",
+    createdAt: new Date(Date.now() - 30 * 60 * 60 * 1000).toISOString(),
+    items: [
+      { name: "Galouti dream", quantity: 3, price: 450 },
+      { name: "Murg malai kebab", quantity: 1, price: 380 },
+      { name: "Midnight cocoa cloud", quantity: 2, price: 250 }
+    ]
+  }
 ];
 
 export const expensesData = [
-  { "id": "e1", "restaurantId": "r1", "itemName": "Basmati rice", "quantity": "25 kg", "cost": 2150, "category": "Raw Material", "date": "2026-07-10", "notes": "Premium long grain" },
-  { "id": "e2", "restaurantId": "r1", "itemName": "Paneer", "quantity": "18 kg", "cost": 4320, "category": "Raw Material", "date": "2026-07-10", "notes": "Fresh cottage cheese" },
-  { "id": "e3", "restaurantId": "r1", "itemName": "LPG cylinder refill", "quantity": "1 unit", "cost": 1100, "category": "Utilities", "date": "2026-07-09", "notes": "Kitchen fuel" },
-  { "id": "e4", "restaurantId": "r1", "itemName": "Mutton", "quantity": "12 kg", "cost": 6840, "category": "Raw Material", "date": "2026-07-09", "notes": "For Galouti Kebab" }
+  {
+    id: "e1",
+    restaurantId: "r1",
+    itemName: "Basmati rice XXL",
+    quantity: "50 kg",
+    cost: 4750,
+    category: "Raw Material",
+    date: new Date().toISOString().split("T")[0],
+    notes: "Annapurna Grocery bill #981"
+  },
+  {
+    id: "e2",
+    restaurantId: "r1",
+    itemName: "Fresh Malai Paneer & Cream",
+    quantity: "25 kg",
+    cost: 8500,
+    category: "Dairy",
+    date: new Date().toISOString().split("T")[0],
+    notes: "Sharma Dairy delivery"
+  },
+  {
+    id: "e3",
+    restaurantId: "r1",
+    itemName: "Commercial LPG cylinder refill",
+    quantity: "2 units",
+    cost: 2200,
+    category: "Utilities",
+    date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    notes: "Kitchen main line tanks"
+  },
+  {
+    id: "e4",
+    restaurantId: "r1",
+    itemName: "Prime Tender Mutton",
+    quantity: "15 kg",
+    cost: 9300,
+    category: "Raw Material",
+    date: new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString().split("T")[0],
+    notes: "Fresh delivery for Galouti prep"
+  }
 ];
 
 export const forecastData = [
-  { "id": "f1", "restaurantId": "r1", "itemName": "Basmati rice", "quantityNeeded": "20 kg", "estimatedCost": 1800, "isPurchased": false },
-  { "id": "f2", "restaurantId": "r1", "itemName": "Paneer", "quantityNeeded": "15 kg", "estimatedCost": 3600, "isPurchased": false },
-  { "id": "f3", "restaurantId": "r1", "itemName": "Tomatoes", "quantityNeeded": "10 kg", "estimatedCost": 400, "isPurchased": false }
+  {
+    id: "f1",
+    restaurantId: "r1",
+    itemName: "Full Cream Cow Milk",
+    quantityNeeded: "36 ltr",
+    estimatedCost: 2376,
+    isPurchased: false
+  },
+  {
+    id: "f2",
+    restaurantId: "r1",
+    itemName: "Fresh Malai Paneer",
+    quantityNeeded: "24 kg",
+    estimatedCost: 8160,
+    isPurchased: false
+  },
+  {
+    id: "f3",
+    restaurantId: "r1",
+    itemName: "Ripe Hybrid Tomatoes",
+    quantityNeeded: "25 kg",
+    estimatedCost: 875,
+    isPurchased: false
+  }
 ];
 
 export const bookingsData = [
-  { "id": "b1", "userId": "u1", "userName": "Riya Kapoor", "restaurantId": "r1", "restaurantName": "Spice Route", "date": "2026-07-12", "timeSlot": "7:30 PM", "partySize": 2, "specialRequest": "Window table if possible", "status": "confirmed", "advancePaid": 100, "tableNumber": 2, "createdAt": "2026-07-11T12:00:00+05:30" },
-  { "id": "b2", "userId": "u_rahul", "userName": "Rahul Sharma", "restaurantId": "r1", "restaurantName": "Spice Route", "date": "2026-07-13", "timeSlot": "8:30 PM", "partySize": 4, "specialRequest": "", "status": "pending", "advancePaid": 100, "createdAt": "2026-07-11T16:30:00+05:30" }
+  {
+    id: "b_today_t5",
+    userId: "u1",
+    userName: "Vikram Singhania",
+    restaurantId: "r1",
+    restaurantName: "Spice Route",
+    date: new Date().toISOString().split("T")[0],
+    timeSlot: "07:00 PM - 10:00 PM",
+    partySize: 4,
+    specialRequest: "Corner booth, anniversary setup please",
+    status: "confirmed",
+    advancePaid: 500,
+    tableNumber: 5,
+    slotId: "slot_evening_1",
+    durationHours: 3,
+    addOns: [{ name: "Chef Special Amuse-Bouche & Flowers", price: 300 }],
+    preOrderItems: [
+      { menuItemId: "m2", name: "Galouti dream", quantity: 2, price: 450 },
+      { menuItemId: "m1", name: "Volcano paneer tikka", quantity: 1, price: 320 }
+    ],
+    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: "b1",
+    userId: "u1",
+    userName: "Riya Kapoor",
+    restaurantId: "r1",
+    restaurantName: "Spice Route",
+    date: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    timeSlot: "07:00 PM - 10:00 PM",
+    partySize: 2,
+    specialRequest: "Window table with garden view if available",
+    status: "confirmed",
+    advancePaid: 300,
+    tableNumber: 2,
+    slotId: "slot_evening_1",
+    durationHours: 3,
+    addOns: [],
+    preOrderItems: [],
+    createdAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: "b2",
+    userId: "u_rahul",
+    userName: "Rahul Sharma",
+    restaurantId: "r1",
+    restaurantName: "Spice Route",
+    date: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().split("T")[0],
+    timeSlot: "01:00 PM - 04:00 PM",
+    partySize: 4,
+    specialRequest: "High chair for child",
+    status: "pending",
+    advancePaid: 500,
+    slotId: "slot_lunch_1",
+    durationHours: 3,
+    addOns: [],
+    preOrderItems: [],
+    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString()
+  }
 ];
 
 export const reviewsData = [
-  { "id": "rv1", "visitId": "v1", "restaurantId": "r1", "userId": "u1", "userName": "Riya Kapoor", "foodRating": 5, "presentationRating": 4, "ambianceRating": 5, "text": "The Truffle butter naan was delicious, fresh off the tawa! The Volcano paneer tikka presentation was visually stunning.", "createdAt": "2026-07-11T18:10:00+05:30" },
-  { "id": "rv2", "visitId": "v2", "restaurantId": "r1", "userId": "u_rahul", "userName": "Rahul Sharma", "foodRating": 4, "presentationRating": 5, "ambianceRating": 4, "text": "Galouti dream was super soft and melted in my mouth. Excellent presentation with silver foil.", "createdAt": "2026-07-11T17:45:00+05:30" }
+  {
+    id: "rv1",
+    visitId: "v1",
+    restaurantId: "r1",
+    userId: "u1",
+    userName: "Riya Kapoor",
+    foodRating: 5,
+    presentationRating: 5,
+    ambianceRating: 5,
+    staffRating: 5,
+    text: "The Truffle butter naan was ethereal, piping hot from the tandoor! The Volcano paneer tikka dry-ice cascade was pure theater. Captain Aman gave world-class service.",
+    photoUrl: "/images/review-naan.jpg",
+    createdAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+    ownerResponse: "Thank you so much Riya! Thrilled you loved the culinary experience and Aman's hospitality. See you again soon! - Vikram"
+  },
+  {
+    id: "rv2",
+    visitId: "v2",
+    restaurantId: "r1",
+    userId: "u_rahul",
+    userName: "Rahul Sharma",
+    foodRating: 5,
+    presentationRating: 5,
+    ambianceRating: 4,
+    staffRating: 4,
+    text: "Galouti dream truly lives up to its name, just melted on the tongue. Silver foil presentation was spectacular.",
+    photoUrl: "/images/galouti.jpg",
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  }
 ];
 
 export const storiesData = [
-  { "id": "s1", "restaurantId": "r1", "mediaUrl": "/images/story-tikka.jpg", "caption": "Fresh off the tandoor: spicy Volcano paneer tikka!", "isPermanent": false, "createdAt": "2026-07-11T16:00:00+05:30", "expiresAt": "2026-07-12T16:00:00+05:30" },
-  { "id": "s2", "restaurantId": "r1", "mediaUrl": "/images/story-naan.jpg", "caption": "Truffle butter naan, standard plating with cold-pressed garlic ghee.", "isPermanent": true, "createdAt": "2026-07-11T12:00:00+05:30", "expiresAt": null },
-  { "id": "s3", "restaurantId": "r2", "mediaUrl": "/images/story-ribs.jpg", "caption": "Sunday BBQ special starts at 7 PM!", "isPermanent": false, "createdAt": "2026-07-11T15:30:00+05:30", "expiresAt": "2026-07-12T15:30:00+05:30" }
+  {
+    id: "s1",
+    restaurantId: "r1",
+    mediaUrl: "/images/story-tikka.jpg",
+    caption: "Fresh off the tandoor: sizzling Volcano paneer tikka!",
+    isPermanent: false,
+    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+    expiresAt: new Date(Date.now() + 18 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: "s2",
+    restaurantId: "r1",
+    mediaUrl: "/images/story-naan.jpg",
+    caption: "Truffle butter naan brushed with artisanal compound butter.",
+    isPermanent: true,
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    expiresAt: null
+  },
+  {
+    id: "s3",
+    restaurantId: "r2",
+    mediaUrl: "/images/story-ribs.jpg",
+    caption: "Smoked lamb ribs ready for the weekend rush!",
+    isPermanent: false,
+    createdAt: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString(),
+    expiresAt: new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString()
+  }
 ];
 
 export const postsData = [
-  { "id": "p1", "authorType": "restaurant", "authorId": "r1", "authorName": "Spice Route", "authorAvatar": "SR", "city": "Mumbai", "photoUrl": "mock", "caption": "Hot and fluffy Truffle Butter Naan, baked fresh to order in our clay oven! #foodie #mumbai", "isVeg": true, "rating": 4.6, "likesCount": 124, "commentsCount": 8, "createdAt": "2026-07-11T14:20:00+05:30" },
-  { "id": "p2", "authorType": "customer", "authorId": "u1", "authorName": "Riya Kapoor", "authorAvatar": "RK", "restaurantId": "r1", "restaurantName": "Spice Route, Bandra", "city": "Mumbai", "photoUrl": "mock", "caption": "Look at that dry-ice plating! Volcano Paneer Tikka was super smoky and soft. Perfect flavor balance! @Spice Route", "isVeg": true, "rating": 4.6, "likesCount": 89, "commentsCount": 5, "createdAt": "2026-07-11T13:10:00+05:30" },
-  { "id": "p3", "authorType": "restaurant", "authorId": "r2", "authorName": "Grill House", "authorAvatar": "GH", "city": "Mumbai", "photoUrl": "mock", "caption": "Our signature Hickory-smoked lamb chops brushed with honey BBQ glaze. Perfect for your Sunday dinner! #grills #bbq", "isVeg": false, "rating": 4.3, "likesCount": 95, "commentsCount": 12, "createdAt": "2026-07-11T12:00:00+05:30" }
+  {
+    id: "p1",
+    authorType: "restaurant",
+    authorId: "r1",
+    authorName: "Spice Route",
+    authorAvatar: "SR",
+    city: "Mumbai",
+    photoUrl: "/images/truffle-naan.jpg",
+    caption: "Freshly pulled from 400°C clay embers: our signature Truffle Butter Naan dusted with sea salt crystals. #spiceroute #foodie #mumbai",
+    isVeg: true,
+    rating: 4.8,
+    likesCount: 168,
+    commentsCount: 14,
+    createdAt: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: "p2",
+    authorType: "customer",
+    authorId: "u1",
+    authorName: "Riya Kapoor",
+    authorAvatar: "RK",
+    restaurantId: "r1",
+    restaurantName: "Spice Route, Bandra",
+    city: "Mumbai",
+    photoUrl: "/images/paneer-tikka.jpg",
+    caption: "Look at this presentation! The Volcano Paneer Tikka arrived on volcanic slate enveloped in cold aromatic vapor. 10/10 dining experience @Spice Route",
+    isVeg: true,
+    rating: 5,
+    likesCount: 112,
+    commentsCount: 9,
+    createdAt: new Date(Date.now() - 22 * 60 * 60 * 1000).toISOString()
+  }
 ];
 
 export const messagesData = [
-  { "id": "msg1", "restaurantId": "r1", "userId": "u1", "sender": "customer", "text": "Hi, do you have any gluten-free bread options available?", "createdAt": "2026-07-11T14:30:00+05:30" },
-  { "id": "msg2", "restaurantId": "r1", "userId": "u1", "sender": "restaurant", "text": "Hello! Yes, we have gluten-free rotis and can customize certain gravies for you. Please let your captain know when you scan the QR code!", "createdAt": "2026-07-11T14:35:00+05:30" }
+  {
+    id: "msg1",
+    restaurantId: "r1",
+    userId: "u1",
+    sender: "customer",
+    text: "Hi! Do you have gluten-free or Jain-friendly preparation for paneer tikka?",
+    createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: "msg2",
+    restaurantId: "r1",
+    userId: "u1",
+    sender: "restaurant",
+    text: "Hello Riya! Absolutely, we have dedicated Jain spice marinades and can prepare your tandoori items without root vegetables. Please mention it to your captain!",
+    createdAt: new Date(Date.now() - 2.8 * 60 * 60 * 1000).toISOString()
+  }
 ];
 
 export const countersData = [
-  { "id": "c1", "name": "Counter 1", "restaurantId": "r1", "tableRange": "Tables 1-8", "captainId": "u4", "captainName": "Aman Joshi" },
-  { "id": "c2", "name": "Counter 2", "restaurantId": "r1", "tableRange": "Tables 9-12", "captainId": "u5", "captainName": "Rohit Verma" }
+  {
+    id: "c1",
+    name: "Main Hall Counter 1",
+    restaurantId: "r1",
+    tableRange: "Tables 1 - 8 (Indoor Dining)",
+    captainId: "u4",
+    captainName: "Aman Joshi"
+  },
+  {
+    id: "c2",
+    name: "Patio & VIP Counter 2",
+    restaurantId: "r1",
+    tableRange: "Tables 9 - 14 (Outdoor & VIP Suites)",
+    captainId: "u5",
+    captainName: "Rohit Verma"
+  }
 ];
 
 export const visitsData = [
-  { "id": "v1", "userId": "u1", "restaurantId": "r1", "tableId": "t6", "paymentConfirmedAt": "2026-07-11T18:10:00+05:30", "reviewWindowOpensAt": "2026-07-11T18:10:00+05:30", "reviewWindowClosesAt": "2026-07-11T18:20:00+05:30", "isReviewed": true, "billId": "B-2291" },
-  { "id": "v2", "userId": "u_rahul", "restaurantId": "r1", "tableId": "t2", "paymentConfirmedAt": "2026-07-11T17:40:00+05:30", "reviewWindowOpensAt": "2026-07-11T17:40:00+05:30", "reviewWindowClosesAt": "2026-07-11T17:50:00+05:30", "isReviewed": true, "billId": "B-2290" },
-  { "id": "v_active", "userId": "u1", "restaurantId": "r1", "tableId": "t4", "paymentConfirmedAt": "2026-07-11T18:15:00+05:30", "reviewWindowOpensAt": "2026-07-11T18:15:00+05:30", "reviewWindowClosesAt": "2026-07-11T18:25:00+05:30", "isReviewed": false, "billId": "B-2292" }
+  {
+    id: "v1",
+    userId: "u1",
+    restaurantId: "r1",
+    tableId: "t6",
+    paymentConfirmedAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+    reviewWindowOpensAt: new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString(),
+    reviewWindowClosesAt: new Date(Date.now() - 19.8 * 60 * 60 * 1000).toISOString(),
+    isReviewed: true,
+    billId: "B-2291"
+  },
+  {
+    id: "v2",
+    userId: "u_rahul",
+    restaurantId: "r1",
+    tableId: "t2",
+    paymentConfirmedAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    reviewWindowOpensAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    reviewWindowClosesAt: new Date(Date.now() - 23.8 * 60 * 60 * 1000).toISOString(),
+    isReviewed: true,
+    billId: "B-2290"
+  },
+  {
+    id: "v_active",
+    userId: "u1",
+    restaurantId: "r1",
+    tableId: "t4",
+    paymentConfirmedAt: new Date().toISOString(),
+    reviewWindowOpensAt: new Date().toISOString(),
+    reviewWindowClosesAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // Active 10m review window!
+    isReviewed: false,
+    billId: "B-2292"
+  }
 ];
 
 export const notificationsData = [
-  { "id": "n1", "userId": "u1", "type": "booking_confirmed", "title": "Booking Confirmed", "message": "Spice Route confirmed your 7:30 PM reservation for 2", "isRead": false, "createdAt": "2026-07-11T12:05:00+05:30", "link": "/customer/bookings" }
+  {
+    id: "n1",
+    userId: "u1",
+    type: "booking_confirmed",
+    title: "Reservation Confirmed!",
+    message: "Spice Route has confirmed your 4-guest reservation for 07:00 PM with your pre-ordered appetizers.",
+    isRead: false,
+    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+    link: "/customer/bookings"
+  }
 ];

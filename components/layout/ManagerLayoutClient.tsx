@@ -10,39 +10,55 @@ export const ManagerLayoutClient: React.FC<{ children: React.ReactNode }> = ({ c
   const pathname = usePathname();
   const router = useRouter();
 
-  useEffect(() => {
-    if (user && user.role === 'manager') {
+  const isRestrictedRoute = () => {
+    if (!user) return false;
+
+    if (user.role === 'manager') {
       const ownerOnlyRoutes = [
-        '/manager/users', 
-        '/manager/expenses', 
-        '/manager/account',
+        '/manager/users',
         '/manager/staff'
       ];
-      if (pathname === '/manager' || ownerOnlyRoutes.some(route => pathname.startsWith(route))) {
-        router.replace('/manager/tables');
-      }
+      return pathname === '/manager' || ownerOnlyRoutes.some(route => pathname.startsWith(route));
+    }
+
+    if (user.role === 'cashier') {
+      const cashierAllowed = [
+        '/manager/billing',
+        '/manager/tables',
+        '/manager/calendar',
+        '/manager/account'
+      ];
+      return !cashierAllowed.some(route => pathname.startsWith(route));
+    }
+
+    if (user.role === 'head_chef') {
+      const chefAllowed = [
+        '/manager/menu',
+        '/manager/expenses',
+        '/manager/account'
+      ];
+      return !chefAllowed.some(route => pathname.startsWith(route));
+    }
+
+    return false;
+  };
+
+  useEffect(() => {
+    if (!user) return;
+    if (isRestrictedRoute()) {
+      if (user.role === 'manager') router.replace('/manager/tables');
+      else if (user.role === 'cashier') router.replace('/manager/billing');
+      else if (user.role === 'head_chef') router.replace('/kitchen');
     }
   }, [user, pathname, router]);
 
-  const isOwnerOnlyRoute = () => {
-    if (!user) return false;
-    if (user.role !== 'manager') return false;
-    const ownerOnlyRoutes = [
-      '/manager/users', 
-      '/manager/expenses', 
-      '/manager/account',
-      '/manager/staff'
-    ];
-    return pathname === '/manager' || ownerOnlyRoutes.some(route => pathname.startsWith(route));
-  };
-
   return (
-    <RoleGuard allowedRoles={['owner', 'manager']}>
-      {isOwnerOnlyRoute() ? (
+    <RoleGuard allowedRoles={['owner', 'manager', 'cashier', 'head_chef', 'superadmin']}>
+      {isRestrictedRoute() ? (
         <div className="flex h-screen w-screen items-center justify-center bg-bg">
           <div className="flex flex-col items-center gap-3">
             <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            <p className="text-sm font-medium text-ink-soft">Redirecting to manager dashboard...</p>
+            <p className="text-sm font-medium text-ink-soft">Redirecting to authorized workspace...</p>
           </div>
         </div>
       ) : (

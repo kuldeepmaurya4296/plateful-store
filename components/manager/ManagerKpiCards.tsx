@@ -24,7 +24,7 @@ export const ManagerKpiCards: React.FC<ManagerKpiCardsProps> = ({
           <DollarSign className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-[10px] text-ink-soft font-bold uppercase tracking-wider">Today's Total Sales</p>
+          <p className="text-[10px] text-ink-soft font-bold uppercase tracking-wider">Today&apos;s Total Sales</p>
           <h3 className="text-lg font-bold text-ink mt-0.5">₹{todaySales.toLocaleString()}</h3>
           <span className="text-[10px] text-success font-bold flex items-center gap-0.5 mt-0.5">
             <TrendingUp className="w-3 h-3" /> +12.5% vs yesterday

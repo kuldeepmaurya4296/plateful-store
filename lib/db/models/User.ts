@@ -7,6 +7,7 @@ export interface IUserDocument extends Document {
   email?: string;
   phone?: string;
   passwordHash?: string;
+  pinHash?: string;
   role: UserRole;
   avatar: string;
   username: string;
@@ -20,6 +21,10 @@ export interface IUserDocument extends Document {
   followedRestaurants?: string[];
   wishlist?: string[];
   bio?: string;
+  monthlySalary?: number;
+  joinedDate?: string;
+  lastWorkingDate?: string;
+  inventoryPermission?: boolean;
   isActive: boolean;
   isBanned: boolean;
   createdAt: Date;
@@ -30,12 +35,13 @@ const UserSchema = new Schema<IUserDocument>(
   {
     id: { type: String, required: true, unique: true },
     name: { type: String, required: true },
-    email: { type: String, sparse: true },
-    phone: { type: String, sparse: true },
+    email: { type: String },
+    phone: { type: String },
     passwordHash: { type: String },
+    pinHash: { type: String },
     role: { 
       type: String, 
-      enum: ['customer', 'owner', 'manager', 'captain', 'superadmin'], 
+      enum: ['customer', 'owner', 'manager', 'cashier', 'captain', 'head_chef', 'superadmin'], 
       required: true 
     },
     avatar: { type: String, default: 'U' },
@@ -50,12 +56,17 @@ const UserSchema = new Schema<IUserDocument>(
     followedRestaurants: [{ type: String }],
     wishlist: [{ type: String }],
     bio: { type: String },
+    monthlySalary: { type: Number },
+    joinedDate: { type: String },
+    lastWorkingDate: { type: String },
+    inventoryPermission: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     isBanned: { type: Boolean, default: false }
   },
   { timestamps: true }
 );
 
+UserSchema.index({ email: 1 }, { unique: true, sparse: true });
 UserSchema.index({ role: 1 });
 UserSchema.index({ restaurantId: 1 });
 

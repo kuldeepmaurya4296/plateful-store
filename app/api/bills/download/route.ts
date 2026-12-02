@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     const billId = searchParams.get('billId');
     const format = searchParams.get('format') || 'csv'; // pdf | csv
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (billId) filter.id = billId;
     if (auth.user.restaurantId) filter.restaurantId = auth.user.restaurantId;
 
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
       downloadUrl: `/api/bills/download?billId=${billId}&format=csv`,
       billCount: bills.length
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

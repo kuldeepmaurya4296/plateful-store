@@ -2,47 +2,39 @@
 
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useApp } from '@/lib/AppContext';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Table, Order, Bill } from '@/lib/types';
 
 export function useScopedAccess() {
   const { user } = useAuth();
   const { tables, orders, bills } = useApp();
-  const router = useRouter();
 
-  const checkTableAccess = (tableId: string): { isAuthorized: boolean; table: any } => {
+  const checkTableAccess = (tableId: string): { isAuthorized: boolean; table: Table | null } => {
     if (!user) return { isAuthorized: false, table: null };
     
     const table = tables.find(t => t.id === tableId);
     if (!table) return { isAuthorized: false, table: null };
 
-    // SuperAdmin has full access
     if (user.role === 'superadmin') return { isAuthorized: true, table };
 
-    // Managers/Owners must belong to the same restaurant
     if (user.role === 'owner' || user.role === 'manager') {
       const authorized = table.restaurantId === user.restaurantId;
       return { isAuthorized: authorized, table };
     }
 
-    // Captains must belong to the same restaurant and have the table in assignedTables
     if (user.role === 'captain') {
       const isSameRestaurant = table.restaurantId === user.restaurantId;
-      // Check if captain counter maps to table counter
       const isAssigned = table.counterId === user.counterId || user.assignedTables?.includes(table.id);
       return { isAuthorized: isSameRestaurant && !!isAssigned, table };
     }
 
-    // Customers must match table session or restaurant?
-    // In demo, customer scan page sets table status, so they have read access if same restaurant
     if (user.role === 'customer') {
-      return { isAuthorized: table.restaurantId === 'r1', table }; // Default to same restaurant in demo
+      return { isAuthorized: table.restaurantId === 'r1', table };
     }
 
     return { isAuthorized: false, table: null };
   };
 
-  const checkOrderAccess = (orderId: string): { isAuthorized: boolean; order: any } => {
+  const checkOrderAccess = (orderId: string): { isAuthorized: boolean; order: Order | null } => {
     if (!user) return { isAuthorized: false, order: null };
 
     const order = orders.find(o => o.id === orderId);
@@ -55,7 +47,6 @@ export function useScopedAccess() {
     }
 
     if (user.role === 'customer') {
-      // In demo, customer has access to their own phone orders
       const authorized = order.customerPhone === user.phone || order.customerName === user.name;
       return { isAuthorized: authorized, order };
     }
@@ -63,7 +54,7 @@ export function useScopedAccess() {
     return { isAuthorized: false, order: null };
   };
 
-  const checkBillAccess = (billId: string): { isAuthorized: boolean; bill: any } => {
+  const checkBillAccess = (billId: string): { isAuthorized: boolean; bill: Bill | null } => {
     if (!user) return { isAuthorized: false, bill: null };
 
     const bill = bills.find(b => b.id === billId);

@@ -59,8 +59,8 @@ export async function POST(req: Request) {
       keyId,
       isMock: false
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Payment order creation error:', error);
-    return NextResponse.json({ error: error.message || 'Payment order creation failed' }, { status: 500 });
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') || 'Payment order creation failed' }, { status: 500 });
   }
 }

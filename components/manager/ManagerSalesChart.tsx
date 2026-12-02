@@ -54,7 +54,7 @@ export const ManagerSalesChart: React.FC<ManagerSalesChartProps> = ({
             <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6B6256' }} axisLine={{ stroke: '#E3D9C8' }} />
             <YAxis tick={{ fontSize: 11, fill: '#6B6256' }} axisLine={{ stroke: '#E3D9C8' }} tickFormatter={val => `₹${val/1000}k`} />
             <Tooltip 
-              formatter={(val: any) => [`₹${val.toLocaleString()}`, 'Revenue']}
+              formatter={(val) => [`₹${Number(val || 0).toLocaleString()}`, 'Revenue']}
               contentStyle={{ backgroundColor: '#FAF7F2', borderRadius: '8px', borderColor: '#E3D9C8', fontSize: '12px' }}
             />
             <Bar dataKey="sales" fill="#C1502E" radius={[4, 4, 0, 0]} />

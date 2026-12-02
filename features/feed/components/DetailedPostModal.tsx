@@ -10,7 +10,15 @@ import { X, Heart, MessageSquare, MapPin, Star, Play, Volume2, VolumeX, Send, Sp
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Mock list of starting comments to make it feel organic
-const INITIAL_COMMENTS: { [key: string]: any[] } = {
+interface CommentItem {
+  id: string;
+  name: string;
+  avatar: string;
+  text: string;
+  time: string;
+}
+
+const INITIAL_COMMENTS: { [key: string]: CommentItem[] } = {
   p1: [
     { id: 'c1', name: 'Riya Kapoor', avatar: 'RK', text: 'This was literally so fluffy! The truffle aroma is amazing.', time: '2h ago' },
     { id: 'c2', name: 'Rahul Sharma', avatar: 'RS', text: 'Best naan in Mumbai hands down.', time: '1h ago' }
@@ -30,31 +38,37 @@ export const DetailedPostModal: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const [comments, setComments] = useState<any[]>([]);
+  const [comments, setComments] = useState<CommentItem[]>([]);
   const [newCommentText, setNewCommentText] = useState('');
-  
-  // Media carousel control
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
-  
-  // Video playback states
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [videoProgress, setVideoProgress] = useState(35);
 
   const post = posts.find(p => p.id === activeDetailedPostId);
-  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [idbMediaUrl, setIdbMediaUrl] = useState<string | null>(null);
+  const mediaUrl = post?.photoUrl?.startsWith('indexeddb://') ? idbMediaUrl : (post?.photoUrl || null);
 
-  // Load comments & media URL
   useEffect(() => {
     let active = true;
     let objectUrlToCleanup: string | null = null;
 
     if (activeDetailedPostId && post) {
-      const existing = INITIAL_COMMENTS[activeDetailedPostId] || post.commentsList || [];
-      setComments(existing);
-      setActiveMediaIndex(0);
-      setIsPlaying(true);
-      setVideoProgress(20 + Math.random() * 50); // random progress simulation
+      Promise.resolve().then(() => {
+        if (!active) return;
+        const mappedList: CommentItem[] = (post.commentsList || []).map(c => ({
+          id: c.id,
+          name: c.authorName,
+          avatar: c.authorName.slice(0, 2).toUpperCase(),
+          text: c.text,
+          time: c.createdAt
+        }));
+        const existing = INITIAL_COMMENTS[activeDetailedPostId] || mappedList;
+        setComments(existing);
+        setActiveMediaIndex(0);
+        setIsPlaying(true);
+        setVideoProgress(35);
+      });
 
       if (post.photoUrl && post.photoUrl.startsWith('indexeddb://')) {
         const key = post.photoUrl.replace('indexeddb://', '');
@@ -63,12 +77,10 @@ export const DetailedPostModal: React.FC = () => {
             if (blob && active) {
               const url = URL.createObjectURL(blob);
               objectUrlToCleanup = url;
-              setMediaUrl(url);
+              setIdbMediaUrl(url);
             }
           });
         });
-      } else {
-        setMediaUrl(post.photoUrl || null);
       }
     }
 
@@ -112,9 +124,8 @@ export const DetailedPostModal: React.FC = () => {
     });
   };
 
-  // Mock list of secondary carousel items
-  const postMedia = (post as any).galleryNames || [post.caption.split('#')[0]];
-  const isVideo = (post as any).mediaType === 'video' || (post.authorType === 'restaurant' && post.id === 'p1'); // mock or real video
+  const postMedia = post.galleryNames || [post.caption.split('#')[0]];
+  const isVideo = post.mediaType === 'video' || (post.authorType === 'restaurant' && post.id === 'p1');
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
@@ -144,7 +155,7 @@ export const DetailedPostModal: React.FC = () => {
                 {isVideo ? (
                   <video
                     src={mediaUrl}
-                    className={`w-full h-full object-contain ${(post as any).filterClass}`}
+                    className={`w-full h-full object-contain ${post.filterClass || ''}`}
                     autoPlay={isPlaying}
                     loop
                     muted={isMuted}
@@ -155,13 +166,13 @@ export const DetailedPostModal: React.FC = () => {
                   <img
                     src={mediaUrl}
                     alt="Plating detail"
-                    className={`w-full h-full object-contain ${(post as any).filterClass}`}
+                    className={`w-full h-full object-contain ${post.filterClass || ''}`}
                   />
                 )}
               </div>
-            ) : (post as any).isMockGradient ? (
+            ) : post.isMockGradient ? (
               // Gradient Mock
-              <div className={`w-full h-full bg-gradient-to-tr ${(post as any).mockGradientStyle} ${(post as any).filterClass} flex flex-col justify-center items-center text-center p-8 text-white relative`}>
+              <div className={`w-full h-full bg-gradient-to-tr ${post.mockGradientStyle || ''} ${post.filterClass || ''} flex flex-col justify-center items-center text-center p-8 text-white relative`}>
                 <Badge variant={post.isVeg ? 'success' : 'danger'} className="absolute top-4 right-4">
                   {post.isVeg ? 'Veg' : 'Non-Veg'}
                 </Badge>
@@ -221,7 +232,7 @@ export const DetailedPostModal: React.FC = () => {
             {postMedia.length > 1 && (
               <>
                 <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1">
-                  {postMedia.map((_: any, idx: number) => (
+                  {postMedia.map((_: string, idx: number) => (
                     <span
                       key={idx}
                       className={`w-1.5 h-1.5 rounded-full transition-all ${
@@ -291,19 +302,19 @@ export const DetailedPostModal: React.FC = () => {
             </p>
 
             {/* Plating specific ratings breakups */}
-            {(post as any).detailedRatings && (
+            {post.detailedRatings && (
               <div className="grid grid-cols-3 gap-2 text-[9px] bg-bg border border-line rounded-lg p-2 font-medium">
                 <div className="text-center space-y-0.5 border-r border-line">
                   <span className="text-ink-soft block uppercase tracking-wider scale-90">Plating</span>
-                  <span className="font-bold text-primary">{(post as any).detailedRatings.plating} ★</span>
+                  <span className="font-bold text-primary">{post.detailedRatings.plating} ★</span>
                 </div>
                 <div className="text-center space-y-0.5 border-r border-line">
                   <span className="text-ink-soft block uppercase tracking-wider scale-90">Taste</span>
-                  <span className="font-bold text-primary">{(post as any).detailedRatings.taste} ★</span>
+                  <span className="font-bold text-primary">{post.detailedRatings.taste} ★</span>
                 </div>
                 <div className="text-center space-y-0.5">
                   <span className="text-ink-soft block uppercase tracking-wider scale-90">Ambiance</span>
-                  <span className="font-bold text-primary">{(post as any).detailedRatings.ambiance} ★</span>
+                  <span className="font-bold text-primary">{post.detailedRatings.ambiance} ★</span>
                 </div>
               </div>
             )}

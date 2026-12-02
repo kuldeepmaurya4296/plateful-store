@@ -145,7 +145,7 @@ export const ReviewsPortalView: React.FC = () => {
               </div>
 
               <p className="text-xs text-ink leading-normal bg-bg/20 p-3 rounded-lg border border-line/30 italic">
-                "{review.text}"
+                &ldquo;{review.text}&rdquo;
               </p>
 
               {review.ownerResponse && (
@@ -155,7 +155,7 @@ export const ReviewsPortalView: React.FC = () => {
                     Official Response
                   </span>
                   <p className="text-ink-soft leading-normal italic">
-                    "{review.ownerResponse}"
+                    &ldquo;{review.ownerResponse}&rdquo;
                   </p>
                 </div>
               )}

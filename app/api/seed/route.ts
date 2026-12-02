@@ -17,7 +17,11 @@ import {
   Message,
   Counter,
   Visit,
-  Notification
+  Notification,
+  KitchenTicket,
+  TableCall,
+  InventoryPartner,
+  InventoryItem
 } from '@/lib/db/models';
 import {
   usersData,
@@ -35,18 +39,44 @@ import {
   messagesData,
   countersData,
   visitsData,
-  notificationsData
+  notificationsData,
+  kitchenTicketsData,
+  tableCallsData,
+  inventoryPartnersData,
+  inventoryItemsData
 } from '@/scripts/seedFixtures';
 
-export async function POST() {
+import { getAuthSession } from '@/lib/auth/serverAuth';
+
+export async function POST(req: Request) {
   try {
+    // 1. Production lock
+    if (process.env.NODE_ENV === 'production' && !process.env.ALLOW_PROD_SEED) {
+      return NextResponse.json({ error: 'Database reset and seeding is disabled in production.' }, { status: 403 });
+    }
+
+    // 2. Authorization guard: require superadmin session OR admin seed token
+    const adminToken = req.headers.get('x-admin-seed-token');
+    const expectedToken = process.env.ADMIN_SEED_TOKEN;
+    const sessionUser = await getAuthSession();
+
+    const isTokenAuthorized = expectedToken && adminToken === expectedToken;
+    const isSuperadmin = sessionUser?.role === 'superadmin';
+
+    // Allow in development without token, but in production strictly require superadmin or token
+    if (process.env.NODE_ENV === 'production' && !isSuperadmin && !isTokenAuthorized) {
+      return NextResponse.json({ error: 'Unauthorized: Superadmin session or valid seed token required.' }, { status: 401 });
+    }
+
     await dbConnect();
 
     const defaultPasswordHash = await bcrypt.hash(process.env.DEFAULT_PASSWORD || 'Kuldeep@123', 10);
+    const defaultChefPinHash = await bcrypt.hash('1234', 10);
 
-    const rawUsers = usersData.map((u: any) => ({
+    const rawUsers = usersData.map((u: Record<string, unknown>) => ({
       ...u,
-      passwordHash: defaultPasswordHash
+      passwordHash: defaultPasswordHash,
+      pinHash: u.pinCode ? defaultChefPinHash : undefined,
     }));
     await User.deleteMany({});
     await User.insertMany(rawUsers);
@@ -96,8 +126,20 @@ export async function POST() {
     await Notification.deleteMany({});
     await Notification.insertMany(notificationsData);
 
-    return NextResponse.json({ success: true, message: 'Database reset and re-seeded successfully' });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    await KitchenTicket.deleteMany({});
+    await KitchenTicket.insertMany(kitchenTicketsData);
+
+    await TableCall.deleteMany({});
+    await TableCall.insertMany(tableCallsData);
+
+    await InventoryPartner.deleteMany({});
+    await InventoryPartner.insertMany(inventoryPartnersData);
+
+    await InventoryItem.deleteMany({});
+    await InventoryItem.insertMany(inventoryItemsData);
+
+    return NextResponse.json({ success: true, message: 'All 20 collections reset and re-seeded successfully' });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

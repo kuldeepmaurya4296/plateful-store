@@ -17,7 +17,17 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const restaurantId = searchParams.get('restaurantId') || (token.restaurantId as string) || '';
+  const requestedRestaurantId = searchParams.get('restaurantId');
+  const userRole = token.role as string;
+  const userRestaurantId = (token.restaurantId as string) || '';
+
+  if (userRole !== 'superadmin' && userRole !== 'customer' && requestedRestaurantId && requestedRestaurantId !== userRestaurantId) {
+    return new Response('Forbidden: Cross-tenant stream access denied', { status: 403 });
+  }
+
+  const restaurantId = userRole === 'superadmin' || userRole === 'customer'
+    ? (requestedRestaurantId || userRestaurantId)
+    : userRestaurantId;
   const role = (token.role as string) || 'customer';
   const clientId = `${role}_${token.sub || Date.now()}`;
 

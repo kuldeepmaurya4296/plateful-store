@@ -1,10 +1,12 @@
 import { TableStatus } from './types';
 
 const VALID_TRANSITIONS: Record<TableStatus, TableStatus[]> = {
-  available: ['occupied'],
-  occupied: ['billing', 'available'], // 'available' is for reset/cancellation
-  billing: ['settling', 'occupied'], // 'occupied' is to go back and add more items
-  settling: ['available', 'billing'] // 'billing' is if payment fails/cancels
+  available: ['occupied', 'booked_soon', 'booked_later'],
+  booked_later: ['booked_soon', 'available', 'occupied'],
+  booked_soon: ['occupied', 'available', 'booked_later'],
+  occupied: ['billing', 'available'],
+  billing: ['settling', 'occupied', 'available'],
+  settling: ['available', 'billing']
 };
 
 export function validateTableTransition(

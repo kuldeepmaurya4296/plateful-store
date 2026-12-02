@@ -24,7 +24,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ isOpen
 
   if (!isOpen) return null;
 
-  const handleSendOTP = (e: React.FormEvent) => {
+  const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailOrUsername.trim()) {
       toast({
@@ -35,32 +35,95 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ isOpen
       return;
     }
     
-    // Simulate sending 6-digit verification OTP
-    setStep(2);
-    setOtp('849201'); // Auto-populate simulated test OTP code
-    toast({
-      type: 'success',
-      title: 'Verification Code Sent',
-      description: `6-digit security OTP sent to ${emailOrUsername}. (Test code: 849201)`
-    });
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'request',
+          emailOrUsername: emailOrUsername.trim()
+        })
+      });
+      const data = await res.json();
+      setIsSubmitting(false);
+
+      if (!res.ok) {
+        toast({
+          type: 'error',
+          title: 'Request Failed',
+          description: data.error || 'Failed to request verification code.'
+        });
+        return;
+      }
+
+      setStep(2);
+      if (data.testOtp) {
+        setOtp(data.testOtp);
+      }
+      toast({
+        type: 'success',
+        title: 'Verification Code Sent',
+        description: data.message + (data.testOtp ? ` (Code: ${data.testOtp})` : '')
+      });
+    } catch (err: unknown) {
+      setIsSubmitting(false);
+      toast({
+        type: 'error',
+        title: 'Error',
+        description: err instanceof Error ? err.message : 'Network error occurred.'
+      });
+    }
   };
 
-  const handleVerifyOTP = (e: React.FormEvent) => {
+  const handleVerifyOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp !== '849201' && otp.length < 6) {
+    if (!otp.trim() || otp.trim().length < 6) {
       toast({
         type: 'error',
         title: 'Invalid OTP',
-        description: 'Please enter a valid 6-digit verification code.'
+        description: 'Please enter the 6-digit verification code.'
       });
       return;
     }
-    setStep(3);
-    toast({
-      type: 'success',
-      title: 'Code Verified',
-      description: 'Identity confirmed. Please set your new password.'
-    });
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'verify',
+          emailOrUsername: emailOrUsername.trim(),
+          otp: otp.trim()
+        })
+      });
+      const data = await res.json();
+      setIsSubmitting(false);
+
+      if (!res.ok) {
+        toast({
+          type: 'error',
+          title: 'Verification Failed',
+          description: data.error || 'Invalid code.'
+        });
+        return;
+      }
+
+      setStep(3);
+      toast({
+        type: 'success',
+        title: 'Code Verified',
+        description: 'Identity confirmed. Please set your new password.'
+      });
+    } catch (err: unknown) {
+      setIsSubmitting(false);
+      toast({
+        type: 'error',
+        title: 'Error',
+        description: err instanceof Error ? err.message : 'Network error occurred.'
+      });
+    }
   };
 
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -90,7 +153,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ isOpen
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          emailOrUsername,
+          emailOrUsername: emailOrUsername.trim(),
+          otp: otp.trim(),
           newPassword
         })
       });
@@ -120,12 +184,12 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({ isOpen
       setNewPassword('');
       setConfirmPassword('');
       onClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsSubmitting(false);
       toast({
         type: 'error',
         title: 'Error',
-        description: err.message || 'Network error resetting password.'
+        description: err instanceof Error ? err.message : 'Network error resetting password.'
       });
     }
   };

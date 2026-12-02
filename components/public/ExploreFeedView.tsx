@@ -48,7 +48,15 @@ export const ExploreFeedView: React.FC = () => {
   }, [city, dietFilter, initialContextPosts, isLoading]);
 
   useEffect(() => {
-    fetchPosts(null, true);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        fetchPosts(null, true);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [city, dietFilter]);
 
   // Infinite scroll intersection observer

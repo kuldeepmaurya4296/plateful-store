@@ -30,6 +30,8 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
           // Direct to default role base paths
           if (user.role === 'customer') router.replace('/customer');
           else if (user.role === 'owner' || user.role === 'manager') router.replace('/manager');
+          else if (user.role === 'cashier') router.replace('/manager/billing');
+          else if (user.role === 'head_chef') router.replace('/kitchen');
           else if (user.role === 'captain') router.replace('/captain');
           else if (user.role === 'superadmin') router.replace('/superadmin');
           else router.replace('/login');

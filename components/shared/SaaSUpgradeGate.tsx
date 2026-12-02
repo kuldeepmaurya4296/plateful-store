@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { useToast } from '@/components/ui/Toast';
 import { ShieldAlert, Sparkles, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { scaleUp } from '@/lib/animations';
@@ -21,6 +22,10 @@ export const SaaSUpgradeGate: React.FC<SaaSUpgradeGateProps> = ({
   featureName,
   children
 }) => {
+  const { toast } = useToast();
+  const [showPlanBreakdown, setShowPlanBreakdown] = useState(false);
+  const [requestSent, setRequestSent] = useState(false);
+
   // Plan hierarchies
   const planLevels = { Basic: 0, Premium: 1, Enterprise: 2 };
   const hasAccess = planLevels[currentPlan] >= planLevels[requiredPlan];
@@ -32,6 +37,27 @@ export const SaaSUpgradeGate: React.FC<SaaSUpgradeGateProps> = ({
   const planPricing = {
     Premium: '₹4,999/mo',
     Enterprise: '₹9,999/mo'
+  };
+
+  const handleRequestUpgrade = async () => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `SaaS Upgrade Request: ${requiredPlan} Plan`,
+          message: `Outlet requested upgrade from ${currentPlan} to ${requiredPlan} to unlock "${featureName}".`
+        })
+      });
+    } catch {
+      // non-fatal
+    }
+    setRequestSent(true);
+    toast({
+      type: 'success',
+      title: 'Upgrade Request Logged',
+      description: `Request for ${requiredPlan} Plan (${planPricing[requiredPlan]}) dispatched to Platform Admin.`
+    });
   };
 
   return (
@@ -83,27 +109,35 @@ export const SaaSUpgradeGate: React.FC<SaaSUpgradeGateProps> = ({
               </span>
             </div>
 
+            {showPlanBreakdown && (
+              <div className="bg-bg-alt/30 border border-line rounded-xl p-3 text-left text-[11px] space-y-1 text-ink-soft">
+                <p><strong className="text-ink">Premium (₹4,999/mo):</strong> Stories, Discount Campaigns, Today&apos;s Special, Interactive Layout.</p>
+                <p><strong className="text-ink">Enterprise (₹9,999/mo):</strong> Raw Material Forecast, Cashier Shift Cash Audits, Multi-Branch Analytics.</p>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <Button
                 variant="outline"
                 fullWidth
                 size="sm"
                 className="flex gap-1.5 justify-center items-center text-xs border-line bg-bg hover:bg-bg-alt"
-                onClick={() => alert('SaaS pricing details can be reviewed in the Superadmin Portal.')}
+                onClick={() => setShowPlanBreakdown(prev => !prev)}
               >
                 <HelpCircle className="w-4 h-4 text-ink-soft" />
-                <span>Plan Details</span>
+                <span>{showPlanBreakdown ? 'Hide Plan Details' : 'Plan Details'}</span>
               </Button>
               
               <Button
                 variant="primary"
                 fullWidth
                 size="sm"
+                disabled={requestSent}
                 className="flex gap-1.5 justify-center items-center text-xs"
-                onClick={() => alert(`A request to upgrade your restaurant subscription to ${requiredPlan} Plan has been dispatched to the platform admin. Please check again shortly!`)}
+                onClick={handleRequestUpgrade}
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Request Upgrade</span>
+                <span>{requestSent ? 'Request Sent' : 'Request Upgrade'}</span>
               </Button>
             </div>
           </Card>

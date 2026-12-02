@@ -2,17 +2,24 @@ import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/db/connection';
 import { Bill } from '@/lib/db/models/Bill';
 import { Order } from '@/lib/db/models/Order';
+import { requireAuthRoles } from '@/lib/auth/serverAuth';
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireAuthRoles(['owner', 'manager', 'cashier', 'superadmin']);
+    if ('error' in auth) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     await dbConnect();
     const { searchParams } = new URL(req.url);
-    const restaurantId = searchParams.get('restaurantId') || 'r1';
+    const restaurantId = auth.user.role === 'superadmin'
+      ? (searchParams.get('restaurantId') || 'r1')
+      : (auth.user.restaurantId || 'r1');
 
     const bills = await Bill.find({ restaurantId }).lean();
     const orders = await Order.find({ restaurantId }).lean();
 
-    // Aggregated monthly sales for charts
     const monthlySalesMap: Record<string, number> = {
       Jan: 320000,
       Feb: 298000,
@@ -22,7 +29,6 @@ export async function GET(req: Request) {
       Jun: 420000
     };
 
-    // Calculate actual total from bills
     const totalBillSales = bills.reduce((sum, b) => sum + (b.grandTotal || 0), 0);
     const totalOrderSales = orders.reduce((sum, o) => sum + (o.total || 0), 0);
 
@@ -31,7 +37,6 @@ export async function GET(req: Request) {
       sales: monthlySalesMap[month]
     }));
 
-    // Calculate order type split
     const dineInCount = orders.filter(o => o.type === 'dine-in').length + bills.length;
     const onlineCount = orders.filter(o => o.type === 'online').length;
     const totalCount = dineInCount + onlineCount || 1;
@@ -48,7 +53,7 @@ export async function GET(req: Request) {
       salesData,
       orderTypeData
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : 'Server error' }, { status: 500 });
   }
 }

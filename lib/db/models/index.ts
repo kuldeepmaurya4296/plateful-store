@@ -15,4 +15,9 @@ export * from './Counter';
 export * from './Visit';
 export * from './Notification';
 export * from './AuditLog';
+export * from './OtpCode';
+export * from './TableCall';
+export * from './KitchenTicket';
+export * from './InventoryPartner';
+export * from './InventoryItem';
 

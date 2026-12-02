@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { useApp } from '@/lib/AppContext';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -8,18 +9,64 @@ import { Button } from '@/components/ui/Button';
 import { Search, Star, ChevronRight, Filter } from 'lucide-react';
 
 export const SearchView: React.FC = () => {
-  const { restaurants, posts } = useApp();
+  const { restaurants, posts, reviews } = useApp();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'outlets' | 'dishes' | 'foodies'>('outlets');
   const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'non-veg'>('all');
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
+  const [followedIds, setFollowedIds] = useState<Record<string, boolean>>({});
 
-  const mockFoodies = [
-    { id: 'f1', name: 'Riya Kapoor', username: 'riya.eats', followers: '2.4k', reviews: 18, avatar: 'RK', bio: 'Obsessed with fine-dine plating & dessert decoration in Mumbai ✨' },
-    { id: 'f2', name: 'Rahul Sharma', username: 'rahul.foodie', followers: '1.8k', reviews: 12, avatar: 'RS', bio: 'Searching for the best butter chicken & smoky tikkas. Food is life!' },
-    { id: 'f3', name: 'Karan Malhotra', username: 'karan_bites', followers: '4.2k', reviews: 29, avatar: 'KM', bio: 'Culinary reviewer & visual designer. Rating restaurants by plating score.' },
-    { id: 'f4', name: 'Nisha Sen', username: 'nisha_plates', followers: '950', reviews: 8, avatar: 'NS', bio: 'Health blogger. Reviewing gluten-free plating & presentation aesthetics.' }
-  ];
+  const liveFoodies = useMemo(() => {
+    const profileMap = new Map<string, {
+      id: string;
+      name: string;
+      username: string;
+      avatar: string;
+      bio: string;
+      reviews: number;
+      postsCount: number;
+    }>();
+
+    posts.forEach(post => {
+      const id = post.authorId || post.authorName;
+      if (!id) return;
+      const existing = profileMap.get(id);
+      if (existing) {
+        existing.postsCount += 1;
+      } else {
+        profileMap.set(id, {
+          id,
+          name: post.authorName || 'Plateful Diner',
+          username: (post.authorName || 'diner').toLowerCase().replace(/\s+/g, '.'),
+          avatar: post.authorAvatar || (post.authorName || 'PD').slice(0, 2).toUpperCase(),
+          bio: `Sharing plating reviews & moments${post.restaurantName ? ` from ${post.restaurantName}` : ''}.`,
+          reviews: 0,
+          postsCount: 1,
+        });
+      }
+    });
+
+    reviews.forEach(rev => {
+      const id = rev.userId || rev.userName;
+      if (!id) return;
+      const existing = profileMap.get(id);
+      if (existing) {
+        existing.reviews += 1;
+      } else {
+        profileMap.set(id, {
+          id,
+          name: rev.userName || 'Verified Diner',
+          username: (rev.userName || 'diner').toLowerCase().replace(/\s+/g, '.'),
+          avatar: (rev.userName || 'VD').slice(0, 2).toUpperCase(),
+          bio: rev.text || 'Verified Plateful reviewer.',
+          reviews: 1,
+          postsCount: 0,
+        });
+      }
+    });
+
+    return Array.from(profileMap.values());
+  }, [posts, reviews]);
 
   const trendingSearches = ['Naan', 'Bandra Cafes', 'Tikka', 'Mumbai Mains', 'Desserts'];
 
@@ -46,7 +93,7 @@ export const SearchView: React.FC = () => {
     return matchesQuery && matchesDiet && matchesRating;
   });
 
-  const filteredFoodies = mockFoodies.filter(foodie => {
+  const filteredFoodies = liveFoodies.filter(foodie => {
     return foodie.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
            foodie.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
            foodie.bio.toLowerCase().includes(searchQuery.toLowerCase());
@@ -137,7 +184,7 @@ export const SearchView: React.FC = () => {
           {activeTab === 'dishes' && (
             <select
               value={dietFilter}
-              onChange={e => setDietFilter(e.target.value as any)}
+              onChange={e => setDietFilter(e.target.value as 'all' | 'veg' | 'non-veg')}
               className="text-[10px] font-bold p-1 px-2 border border-line rounded bg-bg-card"
             >
               <option value="all">Diet: Both</option>
@@ -163,26 +210,28 @@ export const SearchView: React.FC = () => {
         {activeTab === 'outlets' && (
           filteredRestaurants.length > 0 ? (
             filteredRestaurants.map(rest => (
-              <Card key={rest.id} className="!p-3.5 flex justify-between items-center hover:border-primary/20 cursor-pointer">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-ink leading-none">{rest.name}</span>
-                    <Badge variant="primary" className="scale-85 py-0.5">{rest.subscriptionPlan || 'Basic'}</Badge>
+              <Link key={rest.id} href={`/customer/restaurant/${rest.id}`} className="block">
+                <Card className="!p-3.5 flex justify-between items-center hover:border-primary/20 cursor-pointer">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm font-semibold text-ink leading-none">{rest.name}</span>
+                      <Badge variant="primary" className="scale-85 py-0.5">{rest.subscriptionPlan || 'Basic'}</Badge>
+                    </div>
+                    <p className="text-[10px] text-ink-soft leading-none font-medium">{rest.cuisine} · {rest.city}</p>
                   </div>
-                  <p className="text-[10px] text-ink-soft leading-none font-medium">{rest.cuisine} · {rest.city}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center text-xs font-bold text-primary gap-0.5">
-                    <Star className="w-3.5 h-3.5 fill-current" />
-                    <span>{rest.rating || 4.5}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center text-xs font-bold text-primary gap-0.5">
+                      <Star className="w-3.5 h-3.5 fill-current" />
+                      <span>{rest.rating || 4.5}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-ink-soft" />
                   </div>
-                  <ChevronRight className="w-4 h-4 text-ink-soft" />
-                </div>
-              </Card>
+                </Card>
+              </Link>
             ))
           ) : (
             <div className="text-center py-12 bg-bg-card border border-line rounded-lg">
-              <span className="text-xs text-ink-soft italic">No restaurants found matching "{searchQuery}"</span>
+              <span className="text-xs text-ink-soft italic">No restaurants found matching &ldquo;{searchQuery}&rdquo;</span>
             </div>
           )
         )}
@@ -192,7 +241,7 @@ export const SearchView: React.FC = () => {
             filteredDishes.map(post => (
               <Card key={post.id} className="!p-3.5 flex items-center gap-4 hover:border-primary/20 cursor-pointer">
                 <div className={`w-14 h-14 rounded-lg bg-gradient-to-tr ${
-                  (post as any).isMockGradient ? (post as any).mockGradientStyle : 'from-primary to-amber-accent'
+                  post.isMockGradient ? (post.mockGradientStyle || '') : 'from-primary to-amber-accent'
                 } flex items-center justify-center text-white font-serif font-bold text-xs flex-shrink-0 border border-line/45`}>
                   <span>{post.authorAvatar}</span>
                 </div>
@@ -214,7 +263,7 @@ export const SearchView: React.FC = () => {
             ))
           ) : (
             <div className="text-center py-12 bg-bg-card border border-line rounded-lg">
-              <span className="text-xs text-ink-soft italic">No dishes found matching "{searchQuery}"</span>
+              <span className="text-xs text-ink-soft italic">No dishes found matching &ldquo;{searchQuery}&rdquo;</span>
             </div>
           )
         )}
@@ -233,20 +282,25 @@ export const SearchView: React.FC = () => {
                       <span className="text-[10px] text-ink-soft mt-1 block">@{foodie.username}</span>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="h-7 text-[10px] py-0 px-3">
-                    Follow
+                  <Button
+                    variant={followedIds[foodie.id] ? 'primary' : 'outline'}
+                    size="sm"
+                    onClick={() => setFollowedIds(prev => ({ ...prev, [foodie.id]: !prev[foodie.id] }))}
+                    className="h-7 text-[10px] py-0 px-3"
+                  >
+                    {followedIds[foodie.id] ? 'Following' : 'Follow'}
                   </Button>
                 </div>
-                <p className="text-[10px] text-ink-soft leading-relaxed italic">"{foodie.bio}"</p>
+                <p className="text-[10px] text-ink-soft leading-relaxed italic">&ldquo;{foodie.bio}&rdquo;</p>
                 <div className="flex gap-4 text-[9px] text-ink font-bold pt-1 border-t border-line/60">
-                  <span>{foodie.followers} followers</span>
+                  <span>{foodie.postsCount} posts shared</span>
                   <span>{foodie.reviews} verified reviews</span>
                 </div>
               </Card>
             ))
           ) : (
             <div className="text-center py-12 bg-bg-card border border-line rounded-lg">
-              <span className="text-xs text-ink-soft italic">No food blogger profiles found matching "{searchQuery}"</span>
+              <span className="text-xs text-ink-soft italic">No food blogger profiles found matching &ldquo;{searchQuery}&rdquo;</span>
             </div>
           )
         )}

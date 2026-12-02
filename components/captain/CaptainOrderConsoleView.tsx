@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast';
 import { ArrowLeft, Send, Receipt, Undo2, Plus, Minus } from 'lucide-react';
 import Link from 'next/link';
 import { useScopedAccess } from '@/lib/hooks/useScopedAccess';
+import { generateClientId } from '@/lib/utils/clientId';
 
 export const CaptainOrderConsoleView: React.FC = () => {
   const params = useParams();
@@ -19,7 +20,7 @@ export const CaptainOrderConsoleView: React.FC = () => {
   const tableId = params?.tableId as string;
   
   const { user } = useAuth();
-  const { menuItems, updateTableStatus } = useApp();
+  const { menuItems, updateTableStatus, addOrder, triggerVisitPayment } = useApp();
   const { toast } = useToast();
   const { checkTableAccess } = useScopedAccess();
 
@@ -45,15 +46,19 @@ export const CaptainOrderConsoleView: React.FC = () => {
   useEffect(() => {
     if (table && table.activeSession) {
       const session = table.activeSession;
-      setCustomerName(session.customerName || '');
-      setCustomerPhone(session.customerPhone || '');
-      setPreparationNote(session.preparationNote || '');
-      
-      const currentCart: { [itemId: string]: number } = {};
-      session.items.forEach((item: any) => {
-        currentCart[item.menuItemId] = item.quantity;
+      Promise.resolve().then(() => {
+        setCustomerName(session.customerName || '');
+        setCustomerPhone(session.customerPhone || '');
+        setPreparationNote(session.preparationNote || '');
+
+        const currentCart: { [itemId: string]: number } = {};
+        session.items.forEach((item) => {
+          if (item.menuItemId) {
+            currentCart[item.menuItemId] = item.quantity;
+          }
+        });
+        setCart(currentCart);
       });
-      setCart(currentCart);
     }
   }, [table]);
 
@@ -84,7 +89,7 @@ export const CaptainOrderConsoleView: React.FC = () => {
     });
   };
 
-  const handleSendOrder = () => {
+  const handleSendOrder = async () => {
     const orderItems = Object.keys(cart).map(id => {
       const menuItem = items.find(m => m.id === id);
       return {
@@ -116,12 +121,25 @@ export const CaptainOrderConsoleView: React.FC = () => {
       preparationNote
     };
 
+    await addOrder({
+      id: generateClientId('ord'),
+      restaurantId: table.restaurantId || user?.restaurantId || 'r1',
+      type: 'dine-in',
+      tableNumber: table.number,
+      customerName: activeSession.customerName,
+      customerPhone: activeSession.customerPhone || '+91-9876500000',
+      items: orderItems,
+      total,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    });
+
     updateTableStatus(table.id, 'occupied', activeSession);
     
     toast({
       type: 'success',
       title: 'Order Synced',
-      description: `Table ${table.number} order has been updated and sent to kitchen.`
+      description: `Table ${table.number} order & KOT ticket dispatched to kitchen.`
     });
     router.push('/captain');
   };
@@ -219,6 +237,24 @@ export const CaptainOrderConsoleView: React.FC = () => {
           <Send className="w-4 h-4" />
           <span>Send Kitchen ({Object.keys(cart).reduce((a, b) => a + cart[b], 0)})</span>
         </Button>
+
+        {table.status === 'occupied' && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              triggerVisitPayment(table.id);
+              toast({
+                type: 'info',
+                title: 'Bill Requested',
+                description: `Table ${table.number} flagged for billing at POS.`
+              });
+            }}
+            className="py-2.5 flex items-center justify-center gap-1.5 text-rose-600 border-rose-500/40"
+          >
+            <Receipt className="w-4 h-4" />
+            <span>Req Bill</span>
+          </Button>
+        )}
 
         {table.status !== 'available' && (
           <Link href={`/captain/settlement/${table.id}`} className="flex-1">

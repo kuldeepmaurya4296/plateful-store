@@ -9,7 +9,9 @@ export interface IReviewDocument extends Document {
   foodRating: number;
   presentationRating: number;
   ambianceRating: number;
+  staffRating: number;
   text: string;
+  photoUrl?: string;
   ownerResponse?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -18,14 +20,16 @@ export interface IReviewDocument extends Document {
 const ReviewSchema = new Schema<IReviewDocument>(
   {
     id: { type: String, required: true, unique: true },
-    visitId: { type: String, required: true },
+    visitId: { type: String, required: true, unique: true },
     restaurantId: { type: String, required: true, index: true },
     userId: { type: String, required: true },
     userName: { type: String, required: true },
-    foodRating: { type: Number, required: true },
-    presentationRating: { type: Number, required: true },
-    ambianceRating: { type: Number, required: true },
-    text: { type: String, required: true },
+    foodRating: { type: Number, required: true, min: 1, max: 5 },
+    presentationRating: { type: Number, required: true, min: 1, max: 5 },
+    ambianceRating: { type: Number, required: true, min: 1, max: 5 },
+    staffRating: { type: Number, required: true, min: 1, max: 5, default: 5 },
+    text: { type: String, default: '' },
+    photoUrl: { type: String },
     ownerResponse: { type: String }
   },
   { timestamps: true }

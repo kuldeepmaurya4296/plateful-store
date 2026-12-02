@@ -8,19 +8,20 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
-import { Calendar, Clock, Check, X } from 'lucide-react';
+import { Calendar, Clock, Check, X, Flame, PauseCircle, UserCheck } from 'lucide-react';
 
 export const BookingsQueueView: React.FC = () => {
   const { user } = useAuth();
-  const { bookings, tables, updateBookingStatus } = useApp();
+  const { bookings, tables, updateBookingStatus, refreshData } = useApp();
   const { toast } = useToast();
 
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [assignTableNum, setAssignTableNum] = useState<string>('1');
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
 
   const restaurantBookings = bookings.filter(b => b.restaurantId === user?.restaurantId);
   const pendingBookings = restaurantBookings.filter(b => b.status === 'pending');
-  const activeBookings = restaurantBookings.filter(b => b.status === 'confirmed');
+  const activeBookings = restaurantBookings.filter(b => b.status === 'confirmed' || b.status === 'arrived');
 
   const handleOpenAccept = (bookingId: string) => {
     setSelectedBookingId(bookingId);
@@ -49,12 +50,43 @@ export const BookingsQueueView: React.FC = () => {
     });
   };
 
+  const handleArrivalAction = async (bookingId: string, action: 'arrived' | 'hold_preorder') => {
+    setActionLoadingId(bookingId);
+    try {
+      const payload = action === 'arrived'
+        ? { status: 'arrived', preOrderHeld: false }
+        : { preOrderHeld: true };
+
+      const res = await fetch(`/api/bookings/${bookingId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        toast({
+          type: 'success',
+          title: action === 'arrived' ? 'Guest Seated & Pre-Order Released!' : 'Pre-Order Put On Hold',
+          description: action === 'arrived'
+            ? 'Table is now Occupied and any pre-order items were dispatched as an urgent KOT to the Kitchen.'
+            : 'Friend seated while holding pre-order dishes until the primary booker arrives.'
+        });
+        await refreshData();
+      } else {
+        toast({ type: 'error', title: 'Action Failed', description: 'Could not update booking arrival state.' });
+      }
+    } catch {
+      toast({ type: 'error', title: 'Error', description: 'Network error updating booking.' });
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
   return (
     <div className="max-w-xl mx-auto px-4 py-4 pb-20 space-y-6">
-      {/* Pending Reservations Header */}
       <div>
-        <h1 className="text-xl font-serif font-bold text-ink">Table Bookings</h1>
-        <p className="text-xs text-ink-soft mt-0.5">Manage reservations, verify prepayments, and assign dine-in tables.</p>
+        <h1 className="text-xl font-serif font-bold text-ink">Table Bookings & Arrivals</h1>
+        <p className="text-xs text-ink-soft mt-0.5">Manage reservations, mark guest arrivals, and release pre-orders to kitchen.</p>
       </div>
 
       {/* Pending Queue Section */}
@@ -65,7 +97,7 @@ export const BookingsQueueView: React.FC = () => {
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-primary-soft text-primary font-bold text-xs flex items-center justify-center">
-                  {booking.userName.substring(0,2).toUpperCase()}
+                  {booking.userName.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
                   <h4 className="font-bold text-ink text-xs leading-none">{booking.userName}</h4>
@@ -82,7 +114,7 @@ export const BookingsQueueView: React.FC = () => {
               <span className="text-ink-soft">Guests: <span className="font-bold text-ink">{booking.partySize} People</span></span>
               {booking.specialRequest && (
                 <span className="text-[9px] text-primary italic max-w-[60%] truncate">
-                  "{booking.specialRequest}"
+                  &ldquo;{booking.specialRequest}&rdquo;
                 </span>
               )}
             </div>
@@ -106,7 +138,7 @@ export const BookingsQueueView: React.FC = () => {
                 className="text-[10px]"
               >
                 <Check className="w-3.5 h-3.5 mr-1" />
-                <span>Accept & Seat</span>
+                <span>Accept &amp; Seat</span>
               </Button>
             </div>
           </Card>
@@ -116,21 +148,70 @@ export const BookingsQueueView: React.FC = () => {
         )}
       </div>
 
-      {/* Confirmed / Seated Queue Section */}
+      {/* Confirmed / Arrival Queue Section */}
       <div className="space-y-3">
-        <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wider block">Confirmed reservations ({activeBookings.length})</span>
-        {activeBookings.map(booking => (
-          <Card key={booking.id} className="p-4 border-line/60 flex justify-between items-center">
-            <div className="space-y-1">
-              <span className="text-xs font-bold text-ink">{booking.userName}</span>
-              <div className="flex items-center gap-2 text-[10px] text-ink-soft">
-                <Clock className="w-3.5 h-3.5" />
-                <span>{booking.timeSlot} · {booking.partySize} guests · Table {booking.tableNumber}</span>
+        <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wider block">Confirmed &amp; Arriving ({activeBookings.length})</span>
+        {activeBookings.map(booking => {
+          const hasPreOrder = booking.preOrderItems && booking.preOrderItems.length > 0;
+          const isArrived = booking.status === 'arrived';
+          return (
+            <Card key={booking.id} className="p-4 border-line/60 space-y-3">
+              <div className="flex justify-between items-start">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-ink">{booking.userName}</span>
+                    {hasPreOrder && (
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 border border-amber-500/30">
+                        PRE-ORDER ({booking.preOrderItems!.length})
+                      </span>
+                    )}
+                    {booking.preOrderHeld && (
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 border border-sky-500/30">
+                        HELD FOR BOOKER
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] text-ink-soft">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{booking.timeSlot} · {booking.partySize} guests · Table {booking.tableNumber || '?'}</span>
+                  </div>
+                </div>
+                <Badge variant={isArrived ? 'primary' : 'success'}>
+                  {isArrived ? 'Seated' : 'Confirmed'}
+                </Badge>
               </div>
-            </div>
-            <Badge variant="success">Confirmed</Badge>
-          </Card>
-        ))}
+
+              {!isArrived && (
+                <div className="flex gap-2 pt-2 border-t border-line/50">
+                  {hasPreOrder && !booking.preOrderHeld && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      fullWidth
+                      disabled={actionLoadingId === booking.id}
+                      onClick={() => handleArrivalAction(booking.id, 'hold_preorder')}
+                      className="text-[10px] flex items-center justify-center gap-1"
+                    >
+                      <PauseCircle className="w-3.5 h-3.5 text-sky-600" />
+                      <span>Hold Pre-Order</span>
+                    </Button>
+                  )}
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    fullWidth
+                    disabled={actionLoadingId === booking.id}
+                    onClick={() => handleArrivalAction(booking.id, 'arrived')}
+                    className="text-[10px] flex items-center justify-center gap-1"
+                  >
+                    {hasPreOrder ? <Flame className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                    <span>{hasPreOrder ? 'Arrived & Release KOT' : 'Mark Arrived'}</span>
+                  </Button>
+                </div>
+              )}
+            </Card>
+          );
+        })}
         {activeBookings.length === 0 && (
           <p className="text-xs text-ink-soft text-center py-4 italic">No confirmed reservations for this shift.</p>
         )}
@@ -163,7 +244,7 @@ export const BookingsQueueView: React.FC = () => {
             </select>
           </div>
           <Button type="submit" variant="primary" fullWidth className="py-2.5">
-            Confirm Assignment & Notify Guest
+            Confirm Assignment &amp; Notify Guest
           </Button>
         </form>
       </Modal>

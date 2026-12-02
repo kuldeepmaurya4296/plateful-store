@@ -10,9 +10,14 @@ export interface IBookingDocument extends Document {
   timeSlot: string;
   partySize: number;
   specialRequest?: string;
-  status: 'pending' | 'confirmed' | 'declined';
+  status: 'pending' | 'confirmed' | 'declined' | 'arrived' | 'completed';
   advancePaid: number;
   tableNumber?: number;
+  slotId?: string;
+  durationHours?: number;
+  preOrderHeld?: boolean;
+  addOns?: { name: string; price: number }[];
+  preOrderItems?: { menuItemId?: string; name: string; quantity: number; price: number }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -30,11 +35,24 @@ const BookingSchema = new Schema<IBookingDocument>(
     specialRequest: { type: String },
     status: { 
       type: String, 
-      enum: ['pending', 'confirmed', 'declined'], 
+      enum: ['pending', 'confirmed', 'declined', 'arrived', 'completed'], 
       default: 'pending' 
     },
     advancePaid: { type: Number, default: 0 },
-    tableNumber: { type: Number }
+    tableNumber: { type: Number },
+    slotId: { type: String },
+    durationHours: { type: Number, default: 3 },
+    preOrderHeld: { type: Boolean, default: false },
+    addOns: [{
+      name: { type: String, required: true },
+      price: { type: Number, required: true }
+    }],
+    preOrderItems: [{
+      menuItemId: String,
+      name: { type: String, required: true },
+      quantity: { type: Number, required: true },
+      price: { type: Number, required: true }
+    }]
   },
   { timestamps: true }
 );
@@ -42,4 +60,5 @@ const BookingSchema = new Schema<IBookingDocument>(
 BookingSchema.index({ restaurantId: 1, date: 1 });
 
 export const Booking = mongoose.models.Booking || mongoose.model<IBookingDocument>('Booking', BookingSchema);
+export const Reservation = Booking;
 export default Booking;

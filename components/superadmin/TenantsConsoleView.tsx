@@ -166,7 +166,7 @@ export const TenantsConsoleView: React.FC = () => {
                       <span className="font-semibold text-ink-soft">Billing Package</span>
                       <select
                         value={r.subscriptionPlan || 'Basic'}
-                        onChange={e => handlePlanChange(r.id, r.name, e.target.value as any)}
+                        onChange={e => handlePlanChange(r.id, r.name, e.target.value as 'Basic' | 'Premium' | 'Enterprise')}
                         className="text-[11px] border border-line rounded px-2 py-1 bg-bg-card font-semibold text-ink"
                       >
                         <option value="Basic">Basic Plan</option>

@@ -6,17 +6,32 @@ import { getAuthSession } from '@/lib/auth/serverAuth';
 
 export async function GET(req: Request) {
   try {
+    const user = await getAuthSession();
     await dbConnect();
     const { searchParams } = new URL(req.url);
     const restaurantId = searchParams.get('restaurantId');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (restaurantId) filter.restaurantId = restaurantId;
 
     const waitlist = await Waitlist.find(filter).sort({ createdAt: 1 }).lean();
+    const isStaffForTenant = user && (
+      user.role === 'superadmin' ||
+      (['owner', 'manager', 'captain', 'cashier'].includes(user.role) && (!restaurantId || user.restaurantId === restaurantId))
+    );
+
+    if (!isStaffForTenant) {
+      // Mask customer phone PII on unauthenticated or customer queue queries
+      return NextResponse.json(waitlist.map((w) => ({
+        ...w,
+        userPhone: user && w.userId === user.id ? w.userPhone : '***',
+        userName: user && w.userId === user.id ? w.userName : `${String(w.userName || 'Guest').split(' ')[0]}`,
+      })));
+    }
+
     return NextResponse.json(waitlist);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -53,7 +68,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(entry, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

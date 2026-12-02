@@ -16,9 +16,20 @@ export interface ITableDocument extends Document {
   number: number;
   capacity: number;
   status: TableStatus;
-  counterId: string;
+  counterId?: string;
   restaurantId: string;
   qrToken: string;
+  section?: 'Indoor' | 'Outdoor' | 'VIP' | 'Hall';
+  isJoinable?: boolean;
+  hasBillBadge?: boolean;
+  upcomingBooking?: {
+    bookingId: string;
+    customerName: string;
+    partySize: number;
+    timeSlot: string;
+    startsInMinutes: number;
+    hasPreOrder?: boolean;
+  } | null;
   activeSession: IActiveSession | null;
   createdAt: Date;
   updatedAt: Date;
@@ -31,12 +42,30 @@ const TableSchema = new Schema<ITableDocument>(
     capacity: { type: Number, required: true },
     status: { 
       type: String, 
-      enum: ['available', 'occupied', 'billing', 'settling'], 
+      enum: ['available', 'occupied', 'booked_soon', 'booked_later', 'billing', 'settling'], 
       default: 'available' 
     },
-    counterId: { type: String, required: true },
+    counterId: { type: String, default: '' },
     restaurantId: { type: String, required: true, index: true },
     qrToken: { type: String, required: true, unique: true },
+    section: { 
+      type: String, 
+      enum: ['Indoor', 'Outdoor', 'VIP', 'Hall'], 
+      default: 'Indoor' 
+    },
+    isJoinable: { type: Boolean, default: true },
+    hasBillBadge: { type: Boolean, default: false },
+    upcomingBooking: {
+      type: {
+        bookingId: { type: String },
+        customerName: { type: String },
+        partySize: { type: Number },
+        timeSlot: { type: String },
+        startsInMinutes: { type: Number },
+        hasPreOrder: { type: Boolean, default: false },
+      },
+      default: null,
+    },
     activeSession: {
       type: {
         customerName: { type: String },

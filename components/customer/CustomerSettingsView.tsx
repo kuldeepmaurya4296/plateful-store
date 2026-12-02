@@ -219,7 +219,7 @@ export const CustomerSettingsView: React.FC = () => {
                 <label className="text-[10px] font-bold text-ink-soft uppercase tracking-wider">Primary Diet Type</label>
                 <select
                   value={dietType}
-                  onChange={e => setDietType(e.target.value as any)}
+                  onChange={e => setDietType(e.target.value as 'veg' | 'non-veg' | 'both')}
                   className="text-xs border border-line rounded p-2 bg-bg-card text-ink"
                 >
                   <option value="veg">Vegetarian Only (Green tags)</option>

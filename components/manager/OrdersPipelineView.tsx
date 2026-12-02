@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useApp } from '@/lib/AppContext';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { Card } from '@/components/ui/Card';
@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { ShoppingBag, Bell, Check, X, Clock } from 'lucide-react';
+import { generateClientId } from '@/lib/utils/clientId';
 
 export const OrdersPipelineView: React.FC = () => {
   const { user } = useAuth();
@@ -43,7 +44,7 @@ export const OrdersPipelineView: React.FC = () => {
   };
 
   const triggerIncomingOrderSim = () => {
-    const newOrderId = `o${Math.floor(1043 + Math.random() * 100)}`;
+    const newOrderId = generateClientId('o');
     const newOrder = {
       id: newOrderId,
       restaurantId: user?.restaurantId || 'r1',
@@ -52,27 +53,26 @@ export const OrdersPipelineView: React.FC = () => {
       total: 540,
       status: 'pending' as const,
       createdAt: new Date().toISOString(),
-      customerName: 'Rohit Sharma',
+      customerName: 'Phone / Counter Online Guest',
       customerPhone: '+91-9877766655',
-      deliveryAddress: 'Flat 405, Hill View, Bandra West'
+      deliveryAddress: 'Local Delivery Dispatch'
     };
 
     toast({
       type: 'order',
-      title: 'New Online Order · ₹540',
-      description: 'Order #1043 · 2x Volcano paneer tikka',
+      title: 'Incoming Online Order · ₹540',
+      description: `Order #${newOrderId.slice(-4)} · 2x Volcano paneer tikka`,
       duration: 8000,
       actions: [
         {
           label: 'Accept',
           primary: true,
           onClick: () => {
-            addOrder(newOrder);
-            updateOrderStatus(newOrderId, 'preparing');
+            addOrder({ ...newOrder, status: 'preparing' });
             toast({
               type: 'success',
               title: 'Order Accepted',
-              description: `Incoming Order #${newOrderId.replace('o', '')} is now preparing.`
+              description: `Incoming Order #${newOrderId.slice(-4)} is now preparing.`
             });
           }
         },
@@ -82,20 +82,13 @@ export const OrdersPipelineView: React.FC = () => {
             toast({
               type: 'warning',
               title: 'Order Denied',
-              description: `Incoming Order #${newOrderId.replace('o', '')} was rejected.`
+              description: `Incoming Order #${newOrderId.slice(-4)} was rejected.`
             });
           }
         }
       ]
     });
   };
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      triggerIncomingOrderSim();
-    }, 4000);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <div className="space-y-6">
@@ -141,7 +134,7 @@ export const OrdersPipelineView: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="space-y-1.5">
                 <span className="text-[10px] font-bold text-ink-soft uppercase tracking-wider block">Items</span>
-                {order.items.map((item: any, idx: number) => (
+                {order.items.map((item, idx) => (
                   <div key={idx} className="font-semibold text-ink">
                     {item.name} × {item.quantity}
                   </div>
@@ -169,6 +162,20 @@ export const OrdersPipelineView: React.FC = () => {
                 <Button variant="primary" size="sm" className="flex gap-1.5 items-center" onClick={() => handleAccept(order.id)}>
                   <Check className="w-4 h-4" />
                   <span>Accept Order</span>
+                </Button>
+              </div>
+            )}
+            {order.status === 'preparing' && (
+              <div className="flex justify-end pt-2 border-t border-line">
+                <Button variant="primary" size="sm" onClick={() => updateOrderStatus(order.id, 'ready')}>
+                  Mark Ready for Dispatch
+                </Button>
+              </div>
+            )}
+            {order.status === 'ready' && (
+              <div className="flex justify-end pt-2 border-t border-line">
+                <Button variant="outline" size="sm" onClick={() => updateOrderStatus(order.id, 'completed')}>
+                  Mark Completed / Delivered
                 </Button>
               </div>
             )}

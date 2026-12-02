@@ -1,20 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo, useEffect } from 'react';
 
 export function useObjectUrl(file: File | null): string | null {
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const objectUrl = useMemo(() => {
+    return file ? URL.createObjectURL(file) : null;
+  }, [file]);
 
   useEffect(() => {
-    if (file) {
-      const url = URL.createObjectURL(file);
-      setObjectUrl(url);
-      return () => {
-        URL.revokeObjectURL(url);
-        setObjectUrl(null);
-      };
-    }
-  }, [file]);
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [objectUrl]);
 
   return objectUrl;
 }

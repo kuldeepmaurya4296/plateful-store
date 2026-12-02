@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       itemCount: items.length,
       timestamp: new Date().toISOString()
     }, { status: 200 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }

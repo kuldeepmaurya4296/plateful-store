@@ -10,13 +10,13 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const restaurantId = searchParams.get('restaurantId');
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (restaurantId) filter.restaurantId = restaurantId;
 
     const reviews = await Review.find(filter).sort({ createdAt: -1 }).lean();
     return NextResponse.json(reviews);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
 
     await dbConnect();
     const body = await req.json();
-    const { visitId, foodRating, presentationRating, ambianceRating, text } = body;
+    const { visitId, foodRating, presentationRating, ambianceRating, staffRating, text, photoUrl } = body;
 
     if (!visitId) {
       return NextResponse.json({ error: 'visitId is required.' }, { status: 400 });
@@ -38,6 +38,11 @@ export async function POST(req: Request) {
     const visit = await Visit.findOne({ id: visitId });
     if (!visit) {
       return NextResponse.json({ error: 'Visit record not found.' }, { status: 404 });
+    }
+
+    // Verify user owns the visit if visit.userId is bound to a registered user
+    if (visit.userId !== 'guest' && visit.userId !== user.id && user.role === 'customer') {
+      return NextResponse.json({ error: 'Forbidden: You can only review your own dining visits.' }, { status: 403 });
     }
 
     if (visit.isReviewed) {
@@ -64,15 +69,17 @@ export async function POST(req: Request) {
       foodRating: Number(foodRating) || 5,
       presentationRating: Number(presentationRating) || 5,
       ambianceRating: Number(ambianceRating) || 5,
-      text: text || ''
+      staffRating: Number(staffRating) || 5,
+      text: text || '',
+      photoUrl: photoUrl || ''
     });
 
     visit.isReviewed = true;
     await visit.save();
 
     return NextResponse.json(review, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 

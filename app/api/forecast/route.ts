@@ -14,13 +14,13 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const restaurantId = searchParams.get('restaurantId') || auth.user.restaurantId;
 
-    const filter: any = {};
+    const filter: Record<string, unknown> = {};
     if (restaurantId) filter.restaurantId = restaurantId;
 
     const forecast = await ForecastItem.find(filter).lean();
     return NextResponse.json(forecast);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
@@ -50,8 +50,8 @@ export async function POST(req: Request) {
       restaurantId
     });
     return NextResponse.json(item, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json({ error: (error instanceof Error ? error.message : 'Server error') }, { status: 500 });
   }
 }
 
